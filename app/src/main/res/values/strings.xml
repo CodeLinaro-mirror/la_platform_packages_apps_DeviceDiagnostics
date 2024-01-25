@@ -1,11 +1,18 @@
 <resources>
   <string name="app_name">DeviceDiagnostics</string>
+  <string name="app_title">Device Diagnostics</string>
+
+  <!-- Main preference screen -->
+  <string name="eval_title">Evaluation</string>
+  <string name="trusted_device_title">Trusted Device</string>
+  <string name="trusted_device_summary">Start by selecting this option on a trusted device</string>
+  <string name="evaluated_device_title">Evaluated Device</string>
+  <string name="evaluated_device_summary">When prompted to do so, select this option on the evaluated device</string>
 
   <string name="locked">Locked</string>
   <string name="not_locked">Not locked</string>
   <string name="attestation_challenge_does_not_match">"Attestation challenge does not match!"</string>
   <string name="scan_qr_code">Scan QR code</string>
-  <!-- TrusteActivity strings -->
   <string name="qr_code_description">QR Code</string>
   <string name="scan_now">
     <![CDATA[
@@ -25,6 +32,18 @@ At the end, you will be asked if the screens look unblemished.
   <string name="screen_test_finalize">
     <![CDATA[
 Please select the option below that best matches the condition of the screen.
+  ]]>
+  </string>
+  <string name="touch_test_summary">
+    <![CDATA[
+You will now be shown a red screen.\n
+\n
+Rub your finger over the screen until the screen is entirely white. If you are
+unable to turn part of the screen white, short tap the screen to indicate that
+the touch sensor is not fully working.\n
+\n
+If you wish, you can back swipe from the report screen and continue the test
+from where you left off.\n
   ]]>
   </string>
   <string name="scan_result">
