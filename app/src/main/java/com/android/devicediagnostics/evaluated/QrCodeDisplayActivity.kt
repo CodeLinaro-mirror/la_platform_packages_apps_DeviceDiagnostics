@@ -1,3 +1,19 @@
+/*
+ * Copyright 2024 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.devicediagnostics.evaluated
 
 import android.os.Bundle
@@ -5,80 +21,21 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commit
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
 import android.view.View
 import android.widget.ImageView
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.android.devicediagnostics.trusted.CHUNK
-import com.android.devicediagnostics.trusted.CHUNKS
-import com.android.devicediagnostics.trusted.CONTENTS
-import com.android.devicediagnostics.trusted.CRC32
-import com.android.devicediagnostics.LayoutPreference
-import com.android.devicediagnostics.trusted.QRCODE
 import com.android.devicediagnostics.R
-import com.android.devicediagnostics.trusted.SCREEN_CONDITION
-import com.android.devicediagnostics.trusted.VERSION
+import com.android.devicediagnostics.TestStatus
+import com.android.settingslib.widget.LayoutPreference
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
-import java.nio.ByteBuffer
-import java.security.KeyPairGenerator
-import java.security.KeyStore
-import java.security.spec.ECGenParameterSpec
-import java.util.zip.CRC32
-import java.util.zip.Deflater
-import org.json.JSONObject
 
 private const val BITMAP_SIZE = 2048
-private const val CHUNK_SIZE = 1024
 
-private const val EC_CURVE = "secp256r1"
-private const val KEYSTORE_ALIAS = "attestation_collector_key"
-
-private fun attest(challenge: ByteArray): ByteArray {
-  val keyStore = KeyStore.getInstance("AndroidKeyStore")
-  keyStore.load(null)
-  keyStore.deleteEntry(KEYSTORE_ALIAS)
-  val keyPurpose: Int = KeyProperties::PURPOSE_SIGN.get() or KeyProperties::PURPOSE_VERIFY.get()
-  val spec: KeyGenParameterSpec =
-    KeyGenParameterSpec.Builder(KEYSTORE_ALIAS, keyPurpose)
-      .setAlgorithmParameterSpec(ECGenParameterSpec(EC_CURVE))
-      .setDigests(KeyProperties.DIGEST_SHA256)
-      .setAttestationChallenge(challenge)
-      .build()
-
-  val keyPairGenerator =
-    KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
-  keyPairGenerator.initialize(spec)
-  keyPairGenerator.generateKeyPair()
-
-  var report = ByteArray(0)
-  for (cert in keyStore.getCertificateChain(KEYSTORE_ALIAS)) {
-    report += ByteBuffer.allocate(Int.SIZE_BYTES).putInt(cert.encoded.size).array() + cert.encoded
-  }
-
-  val deflater = Deflater()
-  deflater.setInput(report)
-  deflater.finish()
-  var deflated = ByteArray(0)
-  while (true) {
-    val deflatedChunk = ByteArray(256)
-    val deflatedBytes = deflater.deflate(deflatedChunk)
-    if (deflatedBytes == 0) break
-    deflated += deflatedChunk.take(deflatedBytes).toByteArray()
-  }
-
-  return deflated
-}
-class QrDisplayFragment(challenge: ByteArray, screenCondition: Boolean) : PreferenceFragmentCompat() {
-  private var mChallenge = challenge
-  private var mScreenCondition = screenCondition
+class QrDisplayFragment(private var testStatus: TestStatus) : PreferenceFragmentCompat() {
   private var mChunk = 1
-  private var mChunks = 1
-  private var mChunkSize = 0
-  private var mAttestation = ByteArray(0)
+
   private lateinit var mNextPreference: Preference
   private lateinit var mPreviousPreference: Preference
   private lateinit var mProgressPreference: Preference
@@ -97,8 +54,8 @@ class QrDisplayFragment(challenge: ByteArray, screenCondition: Boolean) : Prefer
       findPreference<Preference>("Progress") ?: throw AssertionError("No Previous preference")
 
     mNextPreference.setOnPreferenceClickListener {
-      if (mChunk < mChunks) mChunk += 1
-      if (mChunk == mChunks) mNextPreference.isEnabled = false
+      if (mChunk < testStatus.chunks) mChunk += 1
+      if (mChunk == testStatus.chunks) mNextPreference.isEnabled = false
       mPreviousPreference.isEnabled = true
       drawQRCode()
       true
@@ -116,11 +73,9 @@ class QrDisplayFragment(challenge: ByteArray, screenCondition: Boolean) : Prefer
     super.onViewCreated(view, savedInstanceState)
 
     Thread {
-      mAttestation = attest(mChallenge)
+      testStatus.attestation = getAttestation(testStatus.challenge)
       requireActivity().runOnUiThread() {
-        mChunks = (mAttestation.size + CHUNK_SIZE - 1) / CHUNK_SIZE
-        mChunkSize = (mAttestation.size + mChunks - 1) / mChunks
-        if (mChunks > 1) {
+        if (testStatus.chunks > 1) {
           mNextPreference.isVisible = true
           mPreviousPreference.isVisible = true
           mPreviousPreference.isEnabled = false
@@ -132,40 +87,20 @@ class QrDisplayFragment(challenge: ByteArray, screenCondition: Boolean) : Prefer
 
   private fun drawQRCode() {
     Thread {
-      var topOfSlice = mChunk * mChunkSize - 1
-      if (topOfSlice >= mAttestation.size) topOfSlice = mAttestation.size - 1
-      val slice = mAttestation.slice((mChunk - 1) * mChunkSize..topOfSlice).toByteArray()
-      val code = Base64.encodeToString(slice, 0)
-      val crc = CRC32()
-      crc.update(slice)
-
-      val json = JSONObject()
-      json.put(VERSION, 1)
-      json.put(CONTENTS, code)
-      json.put(CRC32, crc.value)
-      json.put(CHUNK, mChunk)
-      json.put(CHUNKS, mChunks)
-      json.put(SCREEN_CONDITION, mScreenCondition)
-
       val writer = QRCodeWriter()
       val bitMatrix =
-        writer.encode(json.toString(), BarcodeFormat.QR_CODE, BITMAP_SIZE, BITMAP_SIZE)
+        writer.encode(testStatus.toString(putAttestation = true, mChunk),
+                      BarcodeFormat.QR_CODE, BITMAP_SIZE, BITMAP_SIZE)
       val bmp = Bitmap.createBitmap(BITMAP_SIZE, BITMAP_SIZE, Bitmap.Config.RGB_565)
-      for (x in 0 until BITMAP_SIZE) {
-        for (y in 0 until BITMAP_SIZE) {
-          bmp.setPixel(
-            x,
-            y,
-            if (bitMatrix[x, y]) Color.BLACK else Color.WHITE
-          )
-        }
-      }
+      for (x in 0 until BITMAP_SIZE)
+        for (y in 0 until BITMAP_SIZE)
+          bmp.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
 
       requireActivity().runOnUiThread() {
         val layoutPreference = findPreference("qr_code") as LayoutPreference?
         val image = layoutPreference?.findViewById<ImageView>(R.id.qrCode)
         image?.setImageBitmap(bmp)
-        mProgressPreference.title = "$mChunk/$mChunks"
+        mProgressPreference.title = "$mChunk/${testStatus.chunks}"
       }
     }.start()
   }
@@ -179,11 +114,7 @@ class QrDisplayActivity : FragmentActivity(R.layout.activity_one_fragment) {
         setReorderingAllowed(true)
         add(
           R.id.fragment_container_view,
-          QrDisplayFragment(
-              intent.extras?.getByteArray(QRCODE)?:
-            throw AssertionError("Missing challenge"),
-              intent.extras?.getBoolean(SCREEN_CONDITION)?:
-            throw AssertionError("Missing screen condition"))
+          QrDisplayFragment(TestStatus(intent!!.extras!!))
         )
       }
     }
