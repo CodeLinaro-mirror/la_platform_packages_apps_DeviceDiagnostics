@@ -36,10 +36,12 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.android.devicediagnostics.R
 import com.android.devicediagnostics.ChunkedTestStatus
+import com.android.devicediagnostics.PermissionsHelper
 import com.android.devicediagnostics.TestStatus
-import com.android.devicediagnostics.bluetooth.ReceiveMessage
+import com.android.devicediagnostics.bluetooth.BluetoothServer
 import com.android.settingslib.widget.LayoutPreference
 import com.android.settingslib.qrcode.QrCamera
+import java.lang.Exception
 
 class QrCodeScanFragment(listener: TextureView.SurfaceTextureListener) :
   PreferenceFragmentCompat() {
@@ -81,40 +83,37 @@ class QrCodeScanActivity : FragmentActivity(R.layout.activity_one_fragment),
   private val chunkedTestStatus: ChunkedTestStatus
     get() { return testStatus as ChunkedTestStatus }
 
-  private val receiveMessage = ReceiveMessage()
-  private val requestPermissions =
-    registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-      if (it.entries.all { entry -> entry.value }) {
-        supportFragmentManager.commit {
-          setReorderingAllowed(true)
-          add(R.id.fragment_container_view, mFragment)
-        }
-        receiveMessage.receive(this, application) {
-            try {
-              testStatus = TestStatus(it)
-              runOnUiThread { handleSuccessfulResult("") }
-              true
-            } catch (e: Exception) {
-              false
-            }
-          }
-      }
-    }
-
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    requestPermissions.launch(arrayOf(
+  private val permissions = PermissionsHelper(this,
+    arrayOf(
       Manifest.permission.CAMERA,
       Manifest.permission.BLUETOOTH_ADVERTISE,
       Manifest.permission.BLUETOOTH_CONNECT,
-      Manifest.permission.BLUETOOTH_SCAN
-    ))
+      Manifest.permission.BLUETOOTH_SCAN)
+  ) { onPermissionsGranted() }
+
+  private fun onPermissionsGranted() {
+    supportFragmentManager.commit {
+      setReorderingAllowed(true)
+      add(R.id.fragment_container_view, mFragment)
+    }
+    Thread {
+      val ts = BluetoothServer.read()
+      try {
+        testStatus = TestStatus(ts, getAttestation = true)
+        runOnUiThread { handleSuccessfulResult("") }
+      } catch ( _ : Exception ) {
+      }
+    }.start()
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
     testStatus = ChunkedTestStatus(intent!!.extras!!)
   }
 
-  override fun onStop() {
-    super.onStop()
-    receiveMessage.stop()
+  override fun onResume() {
+    super.onResume()
+    permissions.requestPermissions()
   }
 
   override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
