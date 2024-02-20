@@ -27,6 +27,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.android.devicediagnostics.R
 import com.android.devicediagnostics.TestStatus
+import com.android.devicediagnostics.bluetooth.BluetoothClient
 import com.android.settingslib.widget.LayoutPreference
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
@@ -82,6 +83,7 @@ class QrDisplayFragment(private var testStatus: TestStatus) : PreferenceFragment
         }
         drawQRCode()
       }
+      BluetoothClient.write(testStatus.toString(putAttestation = true))
     }.start()
   }
 
