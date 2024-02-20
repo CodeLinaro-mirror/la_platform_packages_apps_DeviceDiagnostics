@@ -28,12 +28,14 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.android.devicediagnostics.R
 import com.android.devicediagnostics.TestStatus
+import com.android.devicediagnostics.bluetooth.BluetoothServer
 import com.android.settingslib.widget.LayoutPreference
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import kotlin.random.Random
 
 private const val BITMAP_SIZE = 512
+
 private fun displayQrCode(testStatus: TestStatus) : Bitmap {
 
     val writer = QRCodeWriter()
@@ -48,15 +50,22 @@ private fun displayQrCode(testStatus: TestStatus) : Bitmap {
 
 class QrCodeDisplayFragment : PreferenceFragmentCompat() {
     private var testStatus = TestStatus(challenge = Random.nextBytes(32))
+
+    init {
+      BluetoothServer.start(testStatus.toString(putAttestation = false))
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_trusted_qrcode, rootKey)
-        findPreference<Preference>("Continue")?.setOnPreferenceClickListener{
+        findPreference<Preference>("Continue")?.setOnPreferenceClickListener {
             Intent(activity, QrCodeScanActivity::class.java).also {
                 testStatus.write(it)
                 startActivity(it)
             }
             true
         }
+
+        findPreference<Preference>("PSM")!!.summary = BluetoothServer.psm.toString()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
