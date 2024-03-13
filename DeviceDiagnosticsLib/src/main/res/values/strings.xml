@@ -1,3 +1,19 @@
+<!--
+  ~ Copyright 2024 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
 <resources>
   <string name="app_name">DeviceDiagnostics</string>
   <string name="app_title">Device Diagnostics</string>
@@ -24,6 +40,11 @@
   <string name="trusted_device_summary">Start by selecting this option on a trusted device</string>
   <string name="evaluated_device_title">Evaluated Device</string>
   <string name="evaluated_device_summary">When prompted to do so, select this option on the evaluated device</string>
+  <string name="evaluated_scan_now">Scan now</string>
+  <string name="evaluated_scan_now_summary">Scan the QR code on the trusted device in the rectangle below</string>
+  <string name="evaluated_scan_continue_summary">Once you have successfully scanned the QR code, this device will automatically start a series of tests.</string>
+  <string name="evaluated_scan_select_device_title">Select trusted device</string>
+  <string name="evaluated_scan_select_device_summary">Alternatively select the device from the list below</string>
 
   <!-- Battery screen -->
   <string name="battery_health_title">Health</string>
