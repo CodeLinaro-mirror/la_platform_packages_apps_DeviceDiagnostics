@@ -1,68 +1,85 @@
+/*
+ * Copyright 2024 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.devicediagnostics.trusted
 
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Base64
 import android.view.View
 import android.widget.ImageView
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commit
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.android.devicediagnostics.LayoutPreference
 import com.android.devicediagnostics.R
+import com.android.devicediagnostics.TestStatus
+import com.android.devicediagnostics.bluetooth.BluetoothConnectionData
+import com.android.devicediagnostics.bluetooth.BluetoothServer
+import com.android.settingslib.widget.LayoutPreference
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
-import java.util.zip.CRC32
 import kotlin.random.Random
-import org.json.JSONObject
 
 private const val BITMAP_SIZE = 512
-private fun displayQrCode(data: ByteArray) : Bitmap {
-    val code = Base64.encodeToString(data, 0)
-    val crc = CRC32()
-    crc.update(data)
 
-    val json = JSONObject()
-    json.put(VERSION, 1)
-    json.put(CONTENTS, code)
-    json.put(CRC32, crc.value)
-    json.put(CHUNK, 1)
-    json.put(CHUNKS, 1)
+private fun displayQrCode(connectionData: BluetoothConnectionData) : Bitmap {
 
     val writer = QRCodeWriter()
-    val bitMatrix = writer.encode(json.toString(), BarcodeFormat.QR_CODE, BITMAP_SIZE, BITMAP_SIZE)
+    val bitMatrix = writer.encode(connectionData.toString(),
+                                  BarcodeFormat.QR_CODE, BITMAP_SIZE, BITMAP_SIZE)
     val bmp = Bitmap.createBitmap(BITMAP_SIZE, BITMAP_SIZE, Bitmap.Config.RGB_565)
-    for (x in 0 until BITMAP_SIZE) {
-        for (y in 0 until BITMAP_SIZE) {
-            bmp.setPixel(
-                x,
-                y,
-                if (bitMatrix[x, y]) Color.BLACK else Color.WHITE
-            )
-        }
-    }
+    for (x in 0 until BITMAP_SIZE)
+        for (y in 0 until BITMAP_SIZE)
+            bmp.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
     return bmp
 }
 
 class QrCodeDisplayFragment : PreferenceFragmentCompat() {
-    private var mChallenge = Random.Default.nextBytes(32)
+    private var testStatus = TestStatus(challenge = Random.nextBytes(32))
+
+    init {
+      BluetoothServer.start(testStatus.toString(putAttestation = false)) {
+          requireActivity().runOnUiThread() {
+              Intent(activity, QrCodeScanActivity::class.java).also {
+                  testStatus.write(it)
+                  startActivity(it)
+              }
+          }
+      }
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_trusted_qrcode, rootKey)
-        findPreference<Preference>("Continue")?.setOnPreferenceClickListener{
-            startActivity(Intent(activity,
-                                 QrCodeScanActivity::class.java)
-                            .putExtra(CHALLENGE, mChallenge))
+        findPreference<Preference>("Continue")?.setOnPreferenceClickListener {
+            Intent(activity, QrCodeScanActivity::class.java).also {
+                testStatus.write(it)
+                startActivity(it)
+            }
             true
         }
+
+        findPreference<Preference>("PSM")!!.summary = BluetoothServer.connectionData.psm.toString()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val bmp = displayQrCode(mChallenge)
+        val bmp = displayQrCode(BluetoothServer.connectionData)
 
         val layoutPreference = findPreference( "qr_code" ) as LayoutPreference?
         val image = layoutPreference?.findViewById<ImageView>(R.id.qrCode)

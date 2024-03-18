@@ -6,7 +6,7 @@
         app:selectable="false"
         app:summary="@string/scan_now"/>
 
-  <com.android.devicediagnostics.LayoutPreference
+  <com.android.settingslib.widget.LayoutPreference
       android:key="qr_code"
       android:layout="@layout/layout_trusted_qrcode" />
 
@@ -14,4 +14,11 @@
         app:key="Continue"
         app:title="Continue"
         app:summary="Follow the prompts on the evaluated device. When prompted, press here to continue on this device"/>
+
+
+
+  <Preference
+      app:key="PSM"
+      app:title="PSM"
+      app:selectable="false"/>
 </PreferenceScreen>

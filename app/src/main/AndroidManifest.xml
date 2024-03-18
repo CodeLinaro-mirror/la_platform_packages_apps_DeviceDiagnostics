@@ -9,6 +9,13 @@
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+  <uses-permission android:name="android.permission.BATTERY_STATS" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
   <application
       android:icon="@mipmap/ic_launcher"
       android:label="@string/app_name"
@@ -23,6 +30,8 @@
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
+    <activity android:name="com.android.devicediagnostics.DiagnosticsActivity" />
+    <activity android:name="com.android.devicediagnostics.EvaluationModeActivity" />
     <activity android:name="com.android.devicediagnostics.trusted.QrCodeDisplayActivity" />
     <activity android:name="com.android.devicediagnostics.trusted.QrCodeScanActivity" />
     <activity android:name="com.android.devicediagnostics.trusted.DisplayResultActivity" />
@@ -30,10 +39,15 @@
     <activity android:name="com.android.devicediagnostics.evaluated.QrCodeScanActivity" />
     <activity android:name="com.android.devicediagnostics.evaluated.ScreenTestIntroActivity" />
     <activity android:name="com.android.devicediagnostics.evaluated.ScreenTestActivity"
-        android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+        android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+        android:noHistory="true"
+        android:excludeFromRecents="true" />
     <activity android:name="com.android.devicediagnostics.evaluated.ScreenTestFinalizeActivity" />
-    <activity android:name="com.android.devicediagnostics.evaluated.TouchTestActivity"
-        android:exported="true"/>
+    <activity android:name="com.android.devicediagnostics.evaluated.TouchTestIntroActivity" />
+    <activity android:name="com.android.devicediagnostics.evaluated.TouchTestActivity" />
+    <activity android:name="com.android.devicediagnostics.evaluated.TouchTestFinalizeActivity" />
     <activity android:name="com.android.devicediagnostics.evaluated.QrDisplayActivity" />
+    <activity android:name="com.android.devicediagnostics.evaluated.BatteryActivity" />
+    <activity android:name="com.android.devicediagnostics.evaluated.StorageActivity" />
   </application>
 </manifest>
