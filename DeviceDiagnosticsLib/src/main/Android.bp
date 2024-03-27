@@ -1,0 +1,20 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_library {
+    name: "DeviceDiagnosticsLib",
+    visibility: [
+        "//packages/apps/DeviceDiagnostics/app/src/main",
+        "//packages/apps/DeviceDiagnostics/DeviceDiagnosticsLib/src/androidTest",
+    ],
+    platform_apis: true,
+    srcs: ["java/**/*.kt"],
+    static_libs: [
+        "kotlin-reflect",
+        "zxing-core-1.7",
+        "SettingsLib",
+        "android-key-attestation",
+        "gson",
+    ],
+}
