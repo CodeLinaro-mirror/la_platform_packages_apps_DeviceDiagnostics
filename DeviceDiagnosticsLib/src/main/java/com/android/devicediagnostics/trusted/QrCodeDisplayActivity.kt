@@ -17,25 +17,25 @@
 package com.android.devicediagnostics.trusted
 
 import android.Manifest
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
-import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commit
-import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.android.devicediagnostics.ApplicationInterface
 import com.android.devicediagnostics.PermissionsHelper
+import com.android.devicediagnostics.Protos.DeviceReport
+import com.android.devicediagnostics.Protos.TrustedDeviceInfo
 import com.android.devicediagnostics.R
-import com.android.devicediagnostics.TestStatus
 import com.android.devicediagnostics.bluetooth.BluetoothConnectionData
 import com.android.devicediagnostics.bluetooth.BluetoothServer
+import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.widget.LayoutPreference
+import com.google.protobuf.ByteString
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
-import kotlin.random.Random
 
 private const val BITMAP_SIZE = 512
 
@@ -51,29 +51,22 @@ private fun displayQrCode(connectionData: BluetoothConnectionData) : Bitmap {
     return bmp
 }
 
-class QrCodeDisplayFragment : PreferenceFragmentCompat() {
-    private var testStatus = TestStatus(challenge = Random.nextBytes(32))
-
+class QrCodeDisplayFragment(private var challenge: ByteArray) : PreferenceFragmentCompat() {
     init {
-      BluetoothServer.start(testStatus.toString(putAttestation = false)) {
-          requireActivity().runOnUiThread() {
-              Intent(activity, QrCodeScanActivity::class.java).also {
-                  testStatus.write(it)
-                  startActivity(it)
-              }
-          }
-      }
+        val infoBuilder = TrustedDeviceInfo.newBuilder()
+        infoBuilder.setChallenge(ByteString.copyFrom(challenge))
+        val info = infoBuilder.build()
+
+        BluetoothServer.start(info) {
+            requireActivity().runOnUiThread() {
+                val state = TrustedState(challenge, DeviceReport.getDefaultInstance())
+                launchTrustedActivity(activity!!, WaitForResultActivity::class.java.name, state)
+            }
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_trusted_qrcode, rootKey)
-        findPreference<Preference>("Continue")?.setOnPreferenceClickListener {
-            Intent(activity, QrCodeScanActivity::class.java).also {
-                testStatus.write(it)
-                startActivity(it)
-            }
-            true
-        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -87,7 +80,7 @@ class QrCodeDisplayFragment : PreferenceFragmentCompat() {
     }
 }
 
-class QrCodeDisplayActivity : FragmentActivity(R.layout.activity_one_fragment) {
+class QrCodeDisplayActivity : CollapsingToolbarBaseActivity() {
     private val permissions = PermissionsHelper(this,
         arrayOf(
             Manifest.permission.BLUETOOTH_ADVERTISE,
@@ -96,10 +89,18 @@ class QrCodeDisplayActivity : FragmentActivity(R.layout.activity_one_fragment) {
             Manifest.permission.ACCESS_FINE_LOCATION)
     ) { onPermissionsGranted() }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_one_fragment)
+        setTitle(R.string.evaluation_mode_title)
+    }
+
     private fun onPermissionsGranted() {
         supportFragmentManager.commit {
             setReorderingAllowed(true)
-            add(R.id.fragment_container_view, QrCodeDisplayFragment())
+
+            val challenge = (applicationContext as ApplicationInterface).GetRandomBytes(32)
+            add(R.id.fragment_container_view, QrCodeDisplayFragment(challenge))
         }
     }
 
