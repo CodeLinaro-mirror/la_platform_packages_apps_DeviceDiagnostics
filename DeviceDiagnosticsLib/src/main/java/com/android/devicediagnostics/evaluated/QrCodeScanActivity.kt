@@ -30,18 +30,15 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.core.content.ContextCompat.getSystemService
-import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commit
-import androidx.preference.EditTextPreference
 import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import com.android.devicediagnostics.PermissionsHelper
+import com.android.devicediagnostics.Protos
 import com.android.devicediagnostics.R
-import com.android.devicediagnostics.TestSequenceId
-import com.android.devicediagnostics.TestStatus
 import com.android.devicediagnostics.bluetooth.BluetoothClient
 import com.android.devicediagnostics.bluetooth.BluetoothConnectionData
+import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.qrcode.QrCamera
 import com.android.settingslib.widget.LayoutPreference
 
@@ -55,11 +52,9 @@ class QrCodeScanFragment(listener: TextureView.SurfaceTextureListener) :
         get() {
             return mTextureView ?: throw AssertionError("texture view is null")
         }
-    var deviceCategory: PreferenceCategory? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_evaluated_scan, rootKey)
-        deviceCategory = findPreference("Devices")!!
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -77,34 +72,43 @@ class QrCodeScanFragment(listener: TextureView.SurfaceTextureListener) :
 
     fun setConnectionData(connectionData: BluetoothConnectionData) {
         BluetoothClient.connectionData = connectionData
+
+        requireActivity().runOnUiThread {
+            val pref = findPreference<Preference>("connection_progress")!!
+            pref.isVisible = true
+        }
+
         BluetoothClient.start() {
             Log.d(TAG, "Found device ${it.name}")
-            requireActivity().runOnUiThread() {
-                if (deviceCategory!!.findPreference<Preference>(it.address) == null) {
-                    val preference = Preference(requireActivity())
-                    preference.title = it.name
-                    preference.key = it.address
-                    deviceCategory!!.addPreference(preference)
+            try {
+                val bytes = BluetoothClient.read(it)
+                val trustedDeviceInfo = Protos.TrustedDeviceInfo.parseFrom(bytes)
+                requireActivity().runOnUiThread {
+                    onDeviceConnected(trustedDeviceInfo)
                 }
-            }
-            val ts = BluetoothClient.read(it)
-            requireActivity().runOnUiThread {
-                (requireActivity() as QrCodeScanActivity).also {
-                    it.testStatus = TestStatus(ts, getAttestation = false)
-                    it.testStatus.sequence = TestSequenceId.START
-                    it.testStatus.nextTestActivity(requireActivity())
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not connect to trusted device: $e")
+                requireActivity().runOnUiThread {
+                    onBluetoothFailure()
                 }
             }
         }
     }
+
+    private fun onDeviceConnected(trustedDeviceInfo: Protos.TrustedDeviceInfo) {
+        startFullTestFlow(activity!!, trustedDeviceInfo)
+    }
+
+    private fun onBluetoothFailure() {
+        // :TODO: implement.
+    }
 }
 
-class QrCodeScanActivity : FragmentActivity(R.layout.activity_one_fragment),
+class QrCodeScanActivity : CollapsingToolbarBaseActivity(),
     TextureView.SurfaceTextureListener,
     QrCamera.ScannerCallback {
     private var mFragment = QrCodeScanFragment(this)
     private var mCamera = QrCamera(this, this)
-    var testStatus: TestStatus = TestStatus()
 
     private val permissions = PermissionsHelper(this,
         arrayOf(
@@ -114,6 +118,12 @@ class QrCodeScanActivity : FragmentActivity(R.layout.activity_one_fragment),
             Manifest.permission.BLUETOOTH_SCAN,
             Manifest.permission.ACCESS_FINE_LOCATION)
     ) { onPermissionsGranted() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_one_fragment)
+        setTitle(R.string.evaluation_mode_title)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -158,21 +168,21 @@ class QrCodeScanActivity : FragmentActivity(R.layout.activity_one_fragment),
 
     override fun isValid(qrCode: String?): Boolean {
         try {
-            var connectionData = BluetoothConnectionData(qrCode!!)
-
-            // The code is valid. Buzz the user
-            runOnUiThread {
-                getSystemService<Vibrator>(this, Vibrator::class.java)!!.vibrate(
-                    VibrationEffect.createOneShot(
-                        500,
-                        VibrationEffect.DEFAULT_AMPLITUDE
-                    )
-                )
-            }
-            return true
-        } catch (ex: TestStatus.TSException) {
+            BluetoothConnectionData(qrCode!!)
+        } catch (e: Exception) {
             return false
         }
+
+        // The code is valid. Buzz the user
+        runOnUiThread {
+            getSystemService<Vibrator>(this, Vibrator::class.java)!!.vibrate(
+                VibrationEffect.createOneShot(
+                    500,
+                    VibrationEffect.DEFAULT_AMPLITUDE
+                )
+            )
+        }
+        return true
     }
 
     override fun handleSuccessfulResult(qrCode: String?) {
