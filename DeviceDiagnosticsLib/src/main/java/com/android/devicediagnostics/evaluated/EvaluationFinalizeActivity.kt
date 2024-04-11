@@ -22,10 +22,11 @@ import androidx.fragment.app.commit
 import android.view.View
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.android.devicediagnostics.ApplicationInterface
 import com.android.devicediagnostics.MainActivity
 import com.android.devicediagnostics.Protos.DeviceReport
 import com.android.devicediagnostics.R
-import com.android.devicediagnostics.bluetooth.BluetoothClient
+import com.android.devicediagnostics.runInBackground
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.google.protobuf.ByteString
 
@@ -44,7 +45,9 @@ class EvaluationFinalizeFragment() : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        Thread {
+        // Launch in separate thread since gathering attestation takes time and we don't want to block
+        // the UI from appearing
+        runInBackground {
             val reportBuilder = DeviceReport.newBuilder()
 
             val state = TestState.fromActivity(activity!!)!!
@@ -52,10 +55,15 @@ class EvaluationFinalizeFragment() : PreferenceFragmentCompat() {
 
             val attestation = createAttestationRecord(state.trustedDevice.challenge.toByteArray())
             reportBuilder.setAttestation(ByteString.copyFrom(attestation))
+            reportBuilder.setBattery(getBatteryInfo(activity!!))
+            reportBuilder.setStorage(getStorageInfo(activity!!))
 
             val report = reportBuilder.build()
-            BluetoothClient.write(report.toByteArray())
-        }.start()
+
+            val bluetoothClient = (requireActivity().applicationContext as ApplicationInterface)
+                .getBluetoothClient()
+            bluetoothClient.write(report.toByteArray())
+        }
     }
 }
 
