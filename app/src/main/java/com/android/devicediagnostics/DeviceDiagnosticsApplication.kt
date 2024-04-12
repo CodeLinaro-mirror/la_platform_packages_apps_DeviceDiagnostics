@@ -17,10 +17,33 @@
 package com.android.devicediagnostics
 
 import android.app.Application
+import android.content.Context
+import android.graphics.SurfaceTexture
+import com.android.devicediagnostics.bluetooth.BluetoothClient
+import com.android.devicediagnostics.bluetooth.BluetoothServer
+import com.android.devicediagnostics.bluetooth.IBluetoothClient
+import com.android.devicediagnostics.bluetooth.IBluetoothServer
+import com.android.devicediagnostics.evaluated.IQrCamera
 import kotlin.random.Random
+import com.android.settingslib.qrcode.QrCamera
 
 class DeviceDiagnosticsApplication : Application(), ApplicationInterface {
-  override fun GetRandomBytes(count: Int) : ByteArray {
+  override fun getRandomBytes(count: Int) : ByteArray {
     return Random.nextBytes(count)
+  }
+
+  override fun getQrCamera(context: Context, activity: QrCamera.ScannerCallback) : IQrCamera {
+    return object : IQrCamera, QrCamera(context, activity) {
+      override fun start(surface: SurfaceTexture) {super.start(surface)}
+      override fun stop() {super.stop()}
+    }
+  }
+
+  override fun getBluetoothClient() : IBluetoothClient {
+    return BluetoothClient
+  }
+
+  override fun getBluetoothServer() : IBluetoothServer {
+    return BluetoothServer
   }
 }

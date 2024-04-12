@@ -20,10 +20,12 @@ import android.Manifest
 import android.os.Bundle
 import androidx.fragment.app.commit
 import androidx.preference.PreferenceFragmentCompat
+import com.android.devicediagnostics.ApplicationInterface
 import com.android.devicediagnostics.R
 import com.android.devicediagnostics.PermissionsHelper
 import com.android.devicediagnostics.Protos.DeviceReport
 import com.android.devicediagnostics.bluetooth.BluetoothServer
+import com.android.devicediagnostics.runInBackground
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import java.lang.Exception
 
@@ -57,9 +59,9 @@ class WaitForResultActivity : CollapsingToolbarBaseActivity() {
             setReorderingAllowed(true)
             add(R.id.fragment_container_view, mFragment)
         }
-        Thread {
+        runInBackground {
             try {
-                val bytes = BluetoothServer.read()
+                val bytes = (applicationContext as ApplicationInterface).getBluetoothServer().read()
                 val report = DeviceReport.parseFrom(bytes)
                 runOnUiThread {
                     onReportReceived(report)
@@ -67,7 +69,7 @@ class WaitForResultActivity : CollapsingToolbarBaseActivity() {
             } catch (_: Exception) {
                 // :TODO: handle this
             }
-        }.start()
+        }
     }
 
     fun onReportReceived(report: DeviceReport) {
