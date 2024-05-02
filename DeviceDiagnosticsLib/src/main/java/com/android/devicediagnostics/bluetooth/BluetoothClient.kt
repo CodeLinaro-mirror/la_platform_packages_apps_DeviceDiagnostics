@@ -29,11 +29,34 @@ import android.util.Log
 
 private const val TAG = "BluetoothClient"
 
-object BluetoothClient {
-    var connectionData: BluetoothConnectionData? = null
+interface IBluetoothClient {
+    var connectionData: BluetoothConnectionData?
 
-    fun start(foundDevice: (device: BluetoothDevice) -> Unit) {
-        foundDevice_ = foundDevice
+    fun start(callback: ScanListener)
+    fun read(device: IBluetoothDevice): ByteArray
+    fun write(bytes: ByteArray)
+    fun reset()
+
+    interface ScanListener {
+        fun onBluetoothConnected(device: IBluetoothDevice)
+        fun onBluetoothConnectionFailed()
+    }
+}
+
+interface IBluetoothDevice {
+    val name : String
+}
+
+class BluetoothDeviceAdapter(val device: BluetoothDevice) : IBluetoothDevice {
+    override val name : String
+        get() = device.name
+}
+
+object BluetoothClient : IBluetoothClient {
+    override var connectionData: BluetoothConnectionData? = null
+
+    override fun start(listener: IBluetoothClient.ScanListener) {
+        this.listener = listener
         scanner = adapter.bluetoothLeScanner
         scanCallback = DeviceScanCallback()
 
@@ -47,10 +70,12 @@ object BluetoothClient {
         Log.d(TAG, "Started scan $scanner");
     }
 
-    fun read(device: BluetoothDevice): ByteArray {
-        stopScanning()
-        socket = device.createInsecureL2capChannel(connectionData!!.psm)
+    override fun read(device: IBluetoothDevice): ByteArray {
+        socket = (device as BluetoothDeviceAdapter).device.createInsecureL2capChannel(connectionData!!.psm)
         socket!!.connect()
+        if (socket == null)
+            throw Exception()
+        stopScanning()
         val input = socket!!.inputStream
         var b = ByteArray(0)
         while (true) {
@@ -63,7 +88,7 @@ object BluetoothClient {
         return b
     }
 
-    fun write(bytes: ByteArray) {
+    override fun write(bytes: ByteArray) {
         val output = socket!!.outputStream
         output.write(bytes)
         socket!!.inputStream.readNBytes(4)
@@ -71,33 +96,43 @@ object BluetoothClient {
     }
 
     private var socket: BluetoothSocket? = null
-    private var foundDevice_: ((BluetoothDevice) -> Unit)? = null
+    private var listener: IBluetoothClient.ScanListener? = null
     private val adapter = BluetoothAdapter.getDefaultAdapter()
     private var scanner: BluetoothLeScanner? = null
-    private var scanCallback: DeviceScanCallback? = null
+    private var scanCallback: DeviceScanCallback = DeviceScanCallback()
+
+    override fun reset() {
+        connectionData = null
+        try {
+            stopScanning()
+            socket?.close()
+        } catch (_: Exception) {}
+        socket = null
+        listener = null
+        scanner = null
+    }
 
     private fun stopScanning() {
         Log.d(TAG, "stopped scan");
         scanner?.stopScan(scanCallback)
         adapter.cancelDiscovery()
+        listener = null
     }
 
     private class DeviceScanCallback : ScanCallback() {
         override fun onBatchScanResults(results: List<ScanResult>) {
-            super.onBatchScanResults(results)
             for (item in results) {
-                item.device?.let { foundDevice_!!(it) }
+                item.device?.let { listener?.onBluetoothConnected(BluetoothDeviceAdapter(it)) }
             }
         }
 
         override fun onScanResult(callbackType: Int, result: ScanResult) {
-            super.onScanResult(callbackType, result)
-            result.device?.let { foundDevice_!!(it) }
+            result.device?.let { listener?.onBluetoothConnected(BluetoothDeviceAdapter(it)) }
         }
 
         override fun onScanFailed(errorCode: Int) {
-            super.onScanFailed(errorCode)
             Log.d(TAG, "Scan failed with error: $errorCode")
+            listener?.onBluetoothConnectionFailed()
         }
     }
 }
