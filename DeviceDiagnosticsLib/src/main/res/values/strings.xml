@@ -83,8 +83,35 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="pass">Pass</string>
   <string name="fail">Fail</string>
 
+  <!-- Attestation details -->
+  <string name="attestation_verified">Verified certificate</string>
+  <string name="attestation_device_locked">Device locked</string>
+  <string name="attestation_verified_boot_state">Verified boot state</string>
+  <string name="attestation_security_level">Security level</string>
+  <string name="attestation_keymaster_version">Keymaster version</string>
+  <string name="attestation_keymaster_security_level">Keymaster security level</string>
+  <string name="attestation_os_version">OS version</string>
+  <string name="attestation_brand">Brand</string>
+  <string name="attestation_device">Device</string>
+  <string name="attestation_product">Product</string>
+  <string name="attestation_serial">Serial</string>
+  <string name="attestation_imei">IMEI</string>
+  <string name="attestation_second_imei">Second IMEI</string>
+  <string name="attestation_meid">MEID</string>
+  <string name="attestation_manufacturer">Manufacturer</string>
+  <string name="attestation_model">Model</string>
+  <string name="attestation_vendor_patch_level">Vendor patch level</string>
+  <string name="attestation_boot_patch_level">Boot patch level</string>
+  <string name="attestation_rollback_resistant">Rollback resistant</string>
+  <string name="attestation_rollback_resistance">Rollback resistance</string>
+  <string name="yes">Yes</string>
+  <string name="no">No</string>
+  <string name="unknown">Unknown</string>
+  <string name="attestation_failed">Attestation failed</string>
+
   <!-- Trusted activity -->
   <string name="evaluation_results">Evaluation results</string>
+  <string name="attestation_results">Attestation results</string>
   <string name="imei_title">IMEI</string>
   <string name="imei2_title">Second IMEI</string>
   <string name="serial_number_title">Serial number</string>
@@ -94,6 +121,7 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="touch_sensor_status_title">Touch sensor status</string>
   <string name="attestation_details_title">Attestation details</string>
   <string name="attestation_local_failure_title">Attestation failed</string>
+  <string name="attestation_local_failure_summary">Could not determine whether device is trustworthy</string>
   <string name="attestation_remote_failure_title">Retry attestation</string>
   <string name="attestation_remote_failure_summary">Failed to verify attestation, check your connection and try again.</string>
   <string name="evaluate_mode_next_action_title">Next steps</string>
@@ -101,7 +129,6 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="back_to_main_title">Back to main menu</string>
   <string name="locked">Locked</string>
   <string name="not_locked">Not locked</string>
-  <string name="attestation_challenge_does_not_match">"Attestation challenge does not match"</string>
   <string name="qr_code_description">QR Code</string>
   <string name="continue_on_evaluated_title">Continue on the device being evaluated</string>
   <string name="continue_on_evaluated_summary">Complete the tests on the device that you are evaluating, then the results will appear here</string>
