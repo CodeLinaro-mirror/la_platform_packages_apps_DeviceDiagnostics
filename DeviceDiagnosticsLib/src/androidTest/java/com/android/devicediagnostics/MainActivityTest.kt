@@ -17,9 +17,9 @@
 package com.android.devicediagnostics
 
 import android.app.Activity
+import android.os.Build
 import android.view.View
 import androidx.test.core.app.ActivityScenario.launch
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
@@ -46,7 +46,6 @@ import com.android.devicediagnostics.trusted.WaitForResultActivity
 import com.android.settingslib.qrcode.QrCamera
 import com.google.android.attestation.AuthorizationList
 import com.google.android.attestation.ParsedAttestationRecord
-import com.google.android.attestation.RootOfTrust
 import com.google.protobuf.ByteString
 import java.nio.charset.Charset
 import org.hamcrest.Matcher
@@ -97,49 +96,46 @@ private const val QR_PAYLOAD = "{\"PSM\":134}"
 
 @RunWith(AndroidJUnit4::class)
 class MainActivityTest {
+    private var oldApp: ApplicationInterface = ApplicationInterface.app
+
     @Before
     fun setupMocks() {
         Intents.init()
-        app.btClient = Mockito.mock(BluetoothClient::class.java)
-        app.btServer = Mockito.mock(BluetoothServer::class.java)
-        app.qrCameraProvider = Mockito.mock(QrCameraProvider::class.java)
-        app.attestationVerifier = Mockito.mock(AttestationVerifier::class.java)
+
+        ApplicationInterface.setApp(Mockito.mock(ApplicationInterface::class.java))
+        whenever(app.getLaunchLevel()).thenReturn(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+
+        val btClient = Mockito.mock(BluetoothClient::class.java)
+        whenever(app.getBluetoothClient()).thenReturn(btClient)
+
+        val btServer = Mockito.mock(BluetoothServer::class.java)
+        whenever(app.getBluetoothServer()).thenReturn(btServer)
     }
 
     @After
     fun teardownMocks() {
-        app.btClient = null
-        app.btServer = null
-        app.qrCameraProvider = null
-        app.attestationVerifier = null
+        ApplicationInterface.setApp(oldApp)
         Intents.release()
     }
 
-    private val app: TestApplication
-        get() = (ApplicationProvider.getApplicationContext() as TestApplication)
-
-    private val btClient: BluetoothClient
-        get() = app.getBluetoothClient()
-
-    private val btServer: BluetoothServer
-        get() = app.getBluetoothServer()
-
-    private val qrCameraProvider: QrCameraProvider
-        get() = app.qrCameraProvider!!
+    private val app: ApplicationInterface
+        get() = ApplicationInterface.app
 
     @Test
     fun testEvaluationFlow() {
         val activityScenario = launch(MainActivity::class.java)
         activityScenario.onActivity { activity: Activity ->
-            assertEquals(activity.title, "Device Diagnostics")
+            assertEquals(activity.title, "Device diagnostics")
         }
         onView(withText("Evaluation mode")).perform(click())
-        onView(withText("Evaluated Device")).check(matches(isDisplayed()))
+        onView(withText("Evaluated device")).check(matches(isDisplayed()))
 
         // Set up the mock QR code scanner.
         val qrCaptor = argumentCaptor<QrCamera.ScannerCallback>()
         val qrCamera = Mockito.mock(QrCamera::class.java)
-        whenever(qrCameraProvider.getQrCamera(qrCaptor.capture())).thenAnswer { qrCamera }
+        whenever(app.getQrCamera(any(), qrCaptor.capture())).thenAnswer { qrCamera }
+
+        val btClient = app.getBluetoothClient()
 
         // Set up the mock bluetooth client.
         val challenge = ByteString.copyFrom("test challenge", Charset.defaultCharset())
@@ -151,7 +147,7 @@ class MainActivityTest {
         }
 
         // Move to the QrCodeScanner activity.
-        onView(withText("Evaluated Device")).perform(click())
+        onView(withText("Evaluated device")).perform(click())
 
         // Check that the camera was started.
         verify(qrCamera, times(1)).start(any())
@@ -169,6 +165,8 @@ class MainActivityTest {
             }
         )
 
+        setupAttestation()
+
         onView(withText("Continue")).check(matches(isDisplayed()))
         onView(withText("Continue")).perform(click())
         onView(withId(R.id.mainLayout)).perform(touchDownAndUp())
@@ -185,7 +183,8 @@ class MainActivityTest {
         intended(hasComponent(TouchTestFinalizeActivity::class.java.name))
         onView(withText("The touch sensor test failed")).check(matches(isDisplayed()))
         onView(withText("Continue")).perform(click())
-        onView(withText("Evaluation complete")).check(matches(isDisplayed()))
+        onView(withText("Send report")).check(matches(isDisplayed()))
+        onView(withText("Send report")).perform(click())
 
         // Verify the report was sent.
         val reportCaptor = argumentCaptor<DeviceReport>()
@@ -200,15 +199,18 @@ class MainActivityTest {
     fun testTrustedFlow() {
         val activityScenario = launch(MainActivity::class.java)
         activityScenario.onActivity { activity: Activity ->
-            assertEquals(activity.title, "Device Diagnostics")
+            assertEquals(activity.title, "Device diagnostics")
         }
 
+        whenever(app.getRandomBytes(any())).thenReturn(ByteArray(32))
+
         onView(withText("Evaluation mode")).perform(click())
-        onView(withText("Trusted Device")).check(matches(isDisplayed()))
-        onView(withText("Trusted Device")).perform(click())
+        onView(withText("Trusted device")).check(matches(isDisplayed()))
+        onView(withText("Trusted device")).perform(click())
         onView(withText("Scan now")).check(matches(isDisplayed()))
 
         // Verify that we started waiting for the bluetooth server.
+        val btServer = app.getBluetoothServer()
         val callbackCaptor = argumentCaptor<() -> Unit>()
         verify(btServer, times(1)).start(any(), callbackCaptor.capture())
 
@@ -232,8 +234,20 @@ class MainActivityTest {
         val readListenerCaptor = argumentCaptor<BluetoothServer.ReadListener>()
         verify(btServer, times(1)).startAsyncRead(readListenerCaptor.capture())
 
+        setupAttestation()
+
+        // Finish the read operation.
+        readListenerCaptor.firstValue.onBluetoothRead(deviceReport.toByteArray())
+
+        intended(hasComponent(DisplayResultActivity::class.java.name))
+        waitForActivity<DisplayResultActivity>()
+
+        onView(withText("Pass")).check(matches(isDisplayed()))
+        onView(withText("Fail")).check(matches(isDisplayed()))
+    }
+
+    private fun setupAttestation() {
         // Set up the verifyAttestation call.
-        val rootOfTrust = Mockito.mock(RootOfTrust::class.java)
         val authorizationList = AuthorizationList.builder().build()
         val attestationRecord =
             ParsedAttestationRecord.create(
@@ -246,17 +260,8 @@ class MainActivityTest {
                 authorizationList,
                 authorizationList
             )
-        val attestationResult = AttestationResult(attestationRecord, false, null)
-        whenever(app.attestationVerifier!!.verifyAttestation(any(), any()))
-            .thenReturn(attestationResult)
 
-        // Finish the read operation.
-        readListenerCaptor.firstValue.onBluetoothRead(deviceReport.toByteArray())
-
-        intended(hasComponent(DisplayResultActivity::class.java.name))
-        waitForActivity<DisplayResultActivity>()
-
-        onView(withText("Pass")).check(matches(isDisplayed()))
-        onView(withText("Fail")).check(matches(isDisplayed()))
+        val attestationResult = Pair(attestationRecord, AttestationResult.UNVERIFIED)
+        whenever(app.verifyAttestation(any(), any())).thenReturn(attestationResult)
     }
 }

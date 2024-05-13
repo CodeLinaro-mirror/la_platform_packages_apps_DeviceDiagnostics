@@ -16,7 +16,7 @@
 
 <resources>
   <string name="app_name">DeviceDiagnostics</string>
-  <string name="app_title">Device Diagnostics</string>
+  <string name="app_title">Device diagnostics</string>
   <string name="package_name">com.android.devicediagnostics</string>
 
   <string name="activity_continue">Continue</string>
@@ -36,10 +36,10 @@
   <string name="battery_title">Battery status</string>
 
   <!-- Evaluation mode -->
-  <string name="trusted_eval_title">Trusted Evaluation</string>
-  <string name="trusted_device_title">Trusted Device</string>
+  <string name="trusted_eval_title">Trusted evaluation</string>
+  <string name="trusted_device_title">Trusted device</string>
   <string name="trusted_device_summary">Start by selecting this option on a trusted device</string>
-  <string name="evaluated_device_title">Evaluated Device</string>
+  <string name="evaluated_device_title">Evaluated device</string>
   <string name="evaluated_device_summary">When prompted to do so, select this option on the evaluated device</string>
   <string name="evaluated_scan_now">Scan now</string>
   <string name="evaluated_scan_now_summary">Scan the QR code on the trusted device in the rectangle below</string>
@@ -47,6 +47,9 @@
   <string name="evaluated_scan_select_device_title">Select trusted device</string>
   <string name="evaluated_scan_select_device_summary">Alternatively select the device from the list below</string>
   <string name="evaluated_bt_fail_title">Connection failed, please try again.</string>
+  <string name="evaluated_confirm_send_data">Confirm the report to send to the trusted device.</string>
+  <string name="evaluated_send_report">Send report</string>
+  <string name="evaluated_finalizing_report">Finalizing report...</string>
 
   <!-- Battery screen -->
   <string name="battery_health_title">Health</string>
@@ -108,8 +111,6 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="attestation_model">Model</string>
   <string name="attestation_vendor_patch_level">Vendor patch level</string>
   <string name="attestation_boot_patch_level">Boot patch level</string>
-  <string name="attestation_rollback_resistant">Rollback resistant</string>
-  <string name="attestation_rollback_resistance">Rollback resistance</string>
   <string name="yes">Yes</string>
   <string name="no">No</string>
   <string name="unknown">Unknown</string>
@@ -142,7 +143,7 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="trusted_scan_now_summary">
     <![CDATA[
 On the device you wish to evaluate, go to\n
-Settings/DeviceDiagnostics/Evaluated Device\n
+Settings/DeviceDiagnostics/Evaluated device\n
 Follow the prompts on that device.
   ]]>
   </string>
