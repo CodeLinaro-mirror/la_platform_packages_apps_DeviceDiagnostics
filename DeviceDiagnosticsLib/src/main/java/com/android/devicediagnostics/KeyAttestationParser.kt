@@ -14,11 +14,12 @@
  */
 package com.android.devicediagnostics
 
-import com.google.android.attestation.AttestationApplicationId
+import android.app.Activity
+import android.util.Log
+import com.android.devicediagnostics.Protos.DeviceReport
 import com.google.android.attestation.CertificateRevocationStatus
 import com.google.android.attestation.Constants
 import com.google.android.attestation.ParsedAttestationRecord
-import com.google.android.attestation.RootOfTrust
 import com.google.common.collect.ImmutableList
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -26,10 +27,10 @@ import java.nio.ByteBuffer
 import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
-import java.util.Arrays
-import java.util.Optional
 import java.util.zip.Inflater
 import org.bouncycastle.util.encoders.Base64
+
+private const val TAG = "Attestation"
 
 /**
  * This is an illustration of how you can use the Bouncy Castle ASN.1 parser to extract information
@@ -41,33 +42,65 @@ import org.bouncycastle.util.encoders.Base64
  * In this example, the certificate chain includes hard-coded excerpts of each certificate.
  *
  * This example demonstrates the following tasks:
- *
  * 1. Loading the certificates from PEM-encoded strings.
- *
- * 2. Verifying the certificate chain, up to the root. Note that this example does NOT require
- * the root certificate to appear within Google's list of root certificates. However, if you're
- * verifying the properties of hardware-backed keys on a device that ships with hardware-level key
- * attestation, Android 7.0 (API level 24) or higher, and Google Play services, your production code
- * should enforce this requirement.
- *
+ * 2. Verifying the certificate chain, up to the root. Note that this example does NOT require the
+ *    root certificate to appear within Google's list of root certificates. However, if you're
+ *    verifying the properties of hardware-backed keys on a device that ships with hardware-level
+ *    key attestation, Android 7.0 (API level 24) or higher, and Google Play services, your
+ *    production code should enforce this requirement.
  * 3. Checking if any certificate in the chain has been revoked or suspended.
- *
  * 4. Extracting the attestation extension data from the attestation certificate.
- *
  * 5. Verifying (and printing) several important data elements from the attestation extension.
  */
+enum class AttestationResult {
+    // There was a non-network error performing attestation.
+    GENERIC_ERROR,
+    // There was a network error perform attestation.
+    NETWORK_ERROR,
+    // The certificate could not be verified.
+    UNVERIFIED,
+    // No attempt was made to verify the certificate.
+    SKIPPED_VERIFICATION,
+    // The certificate was verified.
+    VERIFIED
+}
 
-class AttestationResult(val record: ParsedAttestationRecord?, val verified: Boolean,
-                        val exception: Exception?) {
-    fun hasError(): Boolean {
-        return record == null || exception != null
+class AttestationController(val challenge: ByteArray, val selfCheck: Boolean) {
+    interface Callbacks {
+        fun onAttestationReceived(result: Pair<ParsedAttestationRecord, AttestationResult>)
+        fun onAttestationRetry()
+        fun onAttestationError()
     }
-    fun hasNetworkOnlyError(): Boolean {
-        return record != null && exception != null && exception is IOException
+
+    // If "selfCheck" is true, we allow network verification to soft fail.
+    fun verifyAttestation(activity: Activity, report: DeviceReport, callbacks: Callbacks) {
+        // Attestation check does a network lookup, so must be on separate thread
+        runInBackground {
+            var attestation =
+                ApplicationInterface.app.verifyAttestation(
+                    report.attestation.toByteArray(),
+                    challenge
+                )
+            if (attestation.second == AttestationResult.NETWORK_ERROR && selfCheck)
+                attestation = Pair(attestation.first, AttestationResult.SKIPPED_VERIFICATION)
+
+            activity.runOnUiThread {
+                if (attestation.second == AttestationResult.GENERIC_ERROR) {
+                    callbacks.onAttestationError()
+                } else if (attestation.second == AttestationResult.NETWORK_ERROR) {
+                    callbacks.onAttestationRetry()
+                } else {
+                    callbacks.onAttestationReceived(Pair(attestation.first!!, attestation.second))
+                }
+            }
+        }
     }
 }
 
-fun getAttestation(attestation: ByteArray, challenge: ByteArray): AttestationResult {
+fun getAttestation(
+    attestation: ByteArray,
+    challenge: ByteArray
+): Pair<ParsedAttestationRecord?, AttestationResult> {
     val inflater = Inflater()
     inflater.setInput(attestation, 0, attestation.size)
     var inflated = ByteArray(0)
@@ -85,12 +118,20 @@ fun getAttestation(attestation: ByteArray, challenge: ByteArray): AttestationRes
     try {
         certs = loadCertificates(inflated)
         record = ParsedAttestationRecord.createParsedAttestationRecord(certs)
-        var verified = verifyCertificateChain(certs)
-        if (!record.attestationChallenge.contentEquals(challenge))
-            throw Exception("Challenge does not match")
-        return AttestationResult(record, verified, null)
+        if (verifyCertificateChain(certs)) {
+            if (record.attestationChallenge.contentEquals(challenge)) {
+                return Pair(record, AttestationResult.VERIFIED)
+            }
+            Log.e(TAG, "Attestation failed: challenge does not match")
+        }
+        return Pair(record, AttestationResult.UNVERIFIED)
     } catch (e: Exception) {
-        return AttestationResult(null, false, e)
+        // Note: set record so we can distinguish between parsing errors and network errors.
+        Log.e(TAG, "Attestation failed: $e")
+        if (record != null && e is IOException) {
+            return Pair(record, AttestationResult.NETWORK_ERROR)
+        }
+        return Pair(record, AttestationResult.GENERIC_ERROR)
     }
 }
 
@@ -102,12 +143,9 @@ private fun verifyCertificateChain(certs: List<X509Certificate>): Boolean {
         cert.checkValidity()
         cert.verify(parent.publicKey)
         parent = cert
-        val certStatus = CertificateRevocationStatus
-            .fetchStatus(cert.serialNumber)
+        val certStatus = CertificateRevocationStatus.fetchStatus(cert.serialNumber)
         if (certStatus != null) {
-            throw CertificateException(
-                "Certificate revocation status is " + certStatus.status.name
-            )
+            throw CertificateException("Certificate revocation status is " + certStatus.status.name)
         }
     }
 

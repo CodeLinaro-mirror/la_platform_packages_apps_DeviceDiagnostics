@@ -45,13 +45,25 @@
     <string name="battery_health_title" msgid="3945318982701313271">"Muda wa kudumu wa betri"</string>
     <string name="battery_manufacturing_date" msgid="5243620020486093692">"Tarehe ya kutengenezwa"</string>
     <string name="battery_first_usage_date" msgid="1183985039020984695">"Tarehe ya matumizi ya kwanza"</string>
-    <string name="battery_cycle_count" msgid="1002728954996996785">"Mara za kuchaji betri"</string>
+    <string name="battery_cycle_count" msgid="1002728954996996785">"Mara ambazo betri imejaa"</string>
     <string name="battery_serial_number" msgid="2784394586800439008">"Namba ya ufuatiliaji"</string>
     <string name="battery_part_status" msgid="504091754655232085">"Hali ya kipengele cha kifaa"</string>
     <string name="battery_original" msgid="2552600989411644999">"Halisi"</string>
     <string name="battery_replaced" msgid="2356023769075469649">"Imebadilishwa"</string>
     <string name="battery_part_history" msgid="5669260842330985767">"Kumbukumbu za Kipengele cha Kifaa"</string>
     <string name="battery_health_summary" msgid="4699687865120722848">"%1$d%% ya uwezo halisi"</string>
+    <!-- no translation found for battery_health_unavailable (5093923315136769788) -->
+    <skip />
+    <!-- no translation found for battery_health_cold (4164463402047143412) -->
+    <skip />
+    <!-- no translation found for battery_health_dead (3658507844189988433) -->
+    <skip />
+    <!-- no translation found for battery_health_good (4850784608550784236) -->
+    <skip />
+    <!-- no translation found for battery_health_overheat (8745643548393640213) -->
+    <skip />
+    <!-- no translation found for battery_health_over_voltage (1970205983413868560) -->
+    <skip />
     <string name="storage_health_title" msgid="2499144010514101535">"Uthabiti wa hifadhi"</string>
     <string name="storage_total_capacity_title" msgid="1212959252345254806">"Kiasi chote cha hifadhi"</string>
     <string name="storage_total_capacity_summary" msgid="5266698118960025252">"%1$d %2$s"</string>
@@ -65,7 +77,32 @@
     <string name="touch_test_bad_title" msgid="6888320344429184690">"Jaribio la kitambuzi cha kugusa limefeli"</string>
     <string name="pass" msgid="6411665547268368837">"Imefaulu"</string>
     <string name="fail" msgid="3918028202746427731">"Imefeli"</string>
+    <string name="attestation_verified" msgid="6535873137799452259">"Cheti kilichothibitishwa"</string>
+    <string name="attestation_device_locked" msgid="1423476869833029478">"Kifaa kimefungwa"</string>
+    <string name="attestation_verified_boot_state" msgid="6360953823092860181">"Hali ya kukagua mfumo unapowaka"</string>
+    <string name="attestation_security_level" msgid="6633918464653325429">"Kiwango cha usalama"</string>
+    <string name="attestation_keymaster_version" msgid="7041962401293637901">"Toleo la Keymaster"</string>
+    <string name="attestation_keymaster_security_level" msgid="6412203863981781483">"Kiwango cha usalama cha Keymaster"</string>
+    <string name="attestation_os_version" msgid="4351993398048033601">"Toleo la Mfumo wa Uendeshaji"</string>
+    <string name="attestation_brand" msgid="5238699762448331155">"Chapa"</string>
+    <string name="attestation_device" msgid="1984309818766961098">"Kifaa"</string>
+    <string name="attestation_product" msgid="7325714994397112640">"Bidhaa"</string>
+    <string name="attestation_serial" msgid="5001580041093391656">"Namba Tambulishi"</string>
+    <string name="attestation_imei" msgid="8985230697018835192">"IMEI"</string>
+    <string name="attestation_second_imei" msgid="7566064584445017361">"IMEI ya pili"</string>
+    <string name="attestation_meid" msgid="6837237287403480594">"MEID"</string>
+    <string name="attestation_manufacturer" msgid="2043278400561674518">"Mtengenezaji"</string>
+    <string name="attestation_model" msgid="8223243376214262662">"Muundo"</string>
+    <string name="attestation_vendor_patch_level" msgid="5961013660410857720">"Kiwango cha rekebisho la usalama la mtoa huduma"</string>
+    <string name="attestation_boot_patch_level" msgid="6266071138457400006">"Kiwango cha rekebisho la usalama wakati wa kuwasha"</string>
+    <string name="attestation_rollback_resistant" msgid="7453892842319055994">"Inastahimili ushushaji kiwango"</string>
+    <string name="attestation_rollback_resistance" msgid="5944208044378228469">"Ustahimili dhidi ya ushushaji kiwango"</string>
+    <string name="yes" msgid="6686215078709381643">"Ndiyo"</string>
+    <string name="no" msgid="5957591978126937912">"Hapana"</string>
+    <string name="unknown" msgid="6936738212381747979">"Hakijulikani"</string>
+    <string name="attestation_failed" msgid="7989272430189028826">"Imeshindwa kuthibitisha"</string>
     <string name="evaluation_results" msgid="1584774109554324406">"Matokeo ya kutathmini"</string>
+    <string name="attestation_results" msgid="9089126954790727665">"Matokeo ya uthibitishaji"</string>
     <string name="imei_title" msgid="4360390946838995750">"IMEI"</string>
     <string name="imei2_title" msgid="4414064408324667040">"IMEI ya pili"</string>
     <string name="serial_number_title" msgid="1361280023487536604">"Namba ya ufuatiliaji"</string>
@@ -75,6 +112,7 @@
     <string name="touch_sensor_status_title" msgid="5595027618553558639">"Hali ya kitambuzi cha kugusa"</string>
     <string name="attestation_details_title" msgid="7637645023797408279">"Maelezo ya uthibitishaji"</string>
     <string name="attestation_local_failure_title" msgid="3071623434519219695">"Imeshindwa kuthibitisha"</string>
+    <string name="attestation_local_failure_summary" msgid="8657460343196696219">"Imeshindwa kubainisha kama kifaa kinaaminika"</string>
     <string name="attestation_remote_failure_title" msgid="8025019568951127574">"Jaribu kuthibitisha upya"</string>
     <string name="attestation_remote_failure_summary" msgid="4213703209008514612">"Imeshindwa kuthibitisha, angalia muunganisho wako kisha ujaribu tena."</string>
     <string name="evaluate_mode_next_action_title" msgid="5476169052061576163">"Hatua zinazofuata"</string>
@@ -82,7 +120,6 @@
     <string name="back_to_main_title" msgid="2496143013300121780">"Rudi kwenye menyu kuu"</string>
     <string name="locked" msgid="2034650000550950371">"Imefungwa"</string>
     <string name="not_locked" msgid="1663929635666930122">"Haijafungwa"</string>
-    <string name="attestation_challenge_does_not_match" msgid="7812342034909019443">"Jaribio la uthibitishaji halilingani"</string>
     <string name="qr_code_description" msgid="4665712956570877310">"Msimbo wa QR"</string>
     <string name="continue_on_evaluated_title" msgid="4078768809567832628">"Endelea kwenye kifaa kinachotathminiwa"</string>
     <string name="continue_on_evaluated_summary" msgid="664900522936161381">"Kamilisha kufanya majaribio kwenye kifaa unachokitathmini, kisha matokeo yataonekana hapa"</string>
