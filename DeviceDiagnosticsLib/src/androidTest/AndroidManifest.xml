@@ -41,8 +41,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.DeviceDiagnostics"
         android:label="DeviceDiagnosticsTests"
-        android:debuggable="true"
-        android:name=".TestApplication">
+        android:debuggable="true">
         <uses-library android:name="android.test.runner"/>
         <activity
             android:name="com.android.devicediagnostics.MainActivity"
@@ -57,7 +56,7 @@
         <activity android:name="com.android.devicediagnostics.trusted.QrCodeDisplayActivity" />
         <activity android:name="com.android.devicediagnostics.trusted.WaitForResultActivity" />
         <activity android:name="com.android.devicediagnostics.trusted.DisplayResultActivity" />
-        <activity android:name="com.android.devicediagnostics.trusted.DisplayAttestationDetailsActivity" />
+        <activity android:name="com.android.devicediagnostics.DisplayAttestationDetailsActivity" />
         <activity android:name="com.android.devicediagnostics.evaluated.QrCodeScanActivity" />
         <activity android:name="com.android.devicediagnostics.evaluated.ScreenTestIntroActivity" />
         <activity android:name="com.android.devicediagnostics.evaluated.ScreenTestActivity"
@@ -69,7 +68,7 @@
         <activity android:name="com.android.devicediagnostics.evaluated.TouchTestActivity" />
         <activity android:name="com.android.devicediagnostics.evaluated.TouchTestFinalizeActivity" />
         <activity android:name="com.android.devicediagnostics.evaluated.EvaluationFinalizeActivity" />
-        <activity android:name="com.android.devicediagnostics.evaluated.BatteryActivity" />
-        <activity android:name="com.android.devicediagnostics.evaluated.StorageActivity" />
+        <activity android:name="com.android.devicediagnostics.BatteryActivity" />
+        <activity android:name="com.android.devicediagnostics.StorageActivity" />
     </application>
 </manifest>
