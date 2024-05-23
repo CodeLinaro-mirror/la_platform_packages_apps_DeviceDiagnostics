@@ -15,27 +15,23 @@
  */
 package com.android.devicediagnostics
 
-import android.app.Application
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.android.devicediagnostics.trusted.ATTESTATION
-import com.android.devicediagnostics.trusted.DisplayAttestationDetailsActivity
+import com.android.devicediagnostics.Protos.DeviceReport
 import com.android.devicediagnostics.trusted.QrCodeDisplayActivity
-import com.android.devicediagnostics.trusted.TrustedState
 import com.google.android.attestation.ParsedAttestationRecord
-import java.io.IOException
 
 private const val TAG = "DisplayResultFragment"
 
-class DisplayResultFragment(private var state : TrustedState) : PreferenceFragmentCompat() {
+class DisplayResultFragment(
+    private val report: DeviceReport,
+    private val attestation: AttestationController
+) : PreferenceFragmentCompat(), AttestationController.Callbacks {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_trusted_display_result, rootKey)
 
-        val report = state.report
         val tests = report.tests
 
         val pass = getString(R.string.pass)
@@ -43,6 +39,18 @@ class DisplayResultFragment(private var state : TrustedState) : PreferenceFragme
 
         findPreference<Preference>("screen")?.summary = if (tests.screenTest) pass else fail
         findPreference<Preference>("touch")?.summary = if (tests.touchTest) pass else fail
+
+        findPreference<Preference>("battery")!!.setOnPreferenceClickListener {
+            val intent = BatteryActivity.createIntent(activity!!, report.battery)
+            activity!!.startActivity(intent)
+            true
+        }
+
+        findPreference<Preference>("storage")!!.setOnPreferenceClickListener {
+            val intent = StorageActivity.createIntent(activity!!, report.storage)
+            activity!!.startActivity(intent)
+            true
+        }
 
         findPreference<Preference>("evaluate_another")?.setOnPreferenceClickListener {
             val intent = Intent(activity, QrCodeDisplayActivity::class.java)
@@ -62,35 +70,25 @@ class DisplayResultFragment(private var state : TrustedState) : PreferenceFragme
 
         findPreference<Preference>("retry_failure")?.also {
             it.setOnPreferenceClickListener {
-                verifyAttestation(report.attestation.toByteArray())
+                attestation.verifyAttestation(activity!!, report, this)
                 true
             }
         }
 
-        verifyAttestation(state.report.attestation.toByteArray())
+        attestation.verifyAttestation(activity!!, report, this)
     }
 
-    private fun verifyAttestation(bytes: ByteArray) {
-        // Attestation check does a network lookup, so must be on separate thread
-        val app = activity!!.applicationContext as ApplicationInterface
-        runInBackground {
-            var result = app.verifyAttestation(bytes, state.challenge)
-            requireActivity().runOnUiThread {
-                if (!result.hasError())
-                    onAttestationReceived(result)
-                else
-                    onAttestationError(result)
-            }
+    override fun onAttestationReceived(
+        attestation: Pair<ParsedAttestationRecord, AttestationResult>
+    ) {
+        if (activity == null) {
+            return
         }
-    }
 
-    private fun onAttestationReceived(attestationResult: AttestationResult) {
-        val attestationRecord = attestationResult.record!!
+        val attestationRecord = attestation.first
 
         // Make invisible in case this is a successful retry attempt.
-        findPreference<Preference>("retry_failure")?.also {
-            it.isVisible = false
-        }
+        findPreference<Preference>("retry_failure")?.also { it.isVisible = false }
 
         findPreference<Preference>("imei")?.also {
             if (attestationRecord.teeEnforced.attestationIdImei.isPresent) {
@@ -103,7 +101,8 @@ class DisplayResultFragment(private var state : TrustedState) : PreferenceFragme
         findPreference<Preference>("imei2")?.also {
             if (attestationRecord.teeEnforced.attestationIdSecondImei.isPresent) {
                 it.summary =
-                    attestationRecord.teeEnforced.attestationIdSecondImei.get()
+                    attestationRecord.teeEnforced.attestationIdSecondImei
+                        .get()
                         .toString(Charsets.UTF_8)
                 it.isVisible = true
             }
@@ -119,44 +118,48 @@ class DisplayResultFragment(private var state : TrustedState) : PreferenceFragme
 
         findPreference<Preference>("locked")?.also {
             val rootOfTrust = attestationRecord.teeEnforced.rootOfTrust
-            it.summary = if (rootOfTrust.isPresent && rootOfTrust.get().deviceLocked)
-                resources.getString(R.string.locked)
-            else
-                resources.getString(R.string.not_locked)
+            it.summary =
+                if (rootOfTrust.isPresent && rootOfTrust.get().deviceLocked) {
+                    resources.getString(R.string.locked)
+                } else {
+                    resources.getString(R.string.not_locked)
+                }
             it.isVisible = true
         }
         findPreference<Preference>("trustworthy")?.also {
-            if (attestationResult.verified)
+            if (attestation.second == AttestationResult.VERIFIED) {
                 it.summary = attestationRecord.teeEnforced.rootOfTrust.get().verifiedBootState.name
-            else
+            } else {
                 it.summary = activity!!.resources.getString(R.string.no)
+            }
             it.isVisible = true
         }
         findPreference<Preference>("attestation_details")?.also {
             it.setOnPreferenceClickListener {
-                DisplayAttestationDetailsActivity.result = attestationResult
+                DisplayAttestationDetailsActivity.attestation = attestation
                 startActivity(
-                    Intent(requireActivity(),
-                    DisplayAttestationDetailsActivity::class.java))
+                    Intent(requireActivity(), DisplayAttestationDetailsActivity::class.java)
+                )
                 true
             }
             it.isVisible = true
         }
     }
 
-    private fun onAttestationError(result: AttestationResult) {
-        if (result.hasNetworkOnlyError()) {
-            findPreference<Preference>("retry_failure")?.also {
-                it.setOnPreferenceClickListener {
-                    verifyAttestation(state.report.attestation.toByteArray())
-                    true
-                }
-                it.isVisible = true
+    override fun onAttestationError() {
+        if (activity == null) {
+            return
+        }
+        findPreference<Preference>("non_retry_failure")?.also { it.isVisible = true }
+    }
+
+    override fun onAttestationRetry() {
+        findPreference<Preference>("retry_failure")?.also {
+            it.setOnPreferenceClickListener {
+                attestation.verifyAttestation(activity!!, report, this)
+                true
             }
-        } else {
-            findPreference<Preference>("non_retry_failure")?.also {
-                it.isVisible = true
-            }
+            it.isVisible = true
         }
     }
 }
