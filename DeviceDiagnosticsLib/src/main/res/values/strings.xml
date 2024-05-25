@@ -14,12 +14,13 @@
   ~ limitations under the License.
   -->
 
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
   <string name="app_name">DeviceDiagnostics</string>
   <string name="app_title">Device diagnostics</string>
   <string name="package_name" translatable="false">com.android.devicediagnostics</string>
 
   <string name="activity_continue">Continue</string>
+  <string name="proceed">Proceed</string>
   <string name="unavailable">Unavailable</string>
   <string name="bluetooth_connecting">Connecting...</string>
 
@@ -64,7 +65,7 @@
 
   <!-- A11y warnings -->
   <string name="manual_testing_title">Manual testing</string>
-  <string name="visual_test_warning_summary">The following test requires visual inspection of the physical display.</string>
+  <string name="visual_test_warning_summary">The following test requires visual inspection and confirmation of the physical display. Are you sure you want to proceed?</string>
   <string name="cancel">Cancel</string>
 
   <!-- Battery screen -->
@@ -77,7 +78,7 @@
   <string name="battery_original">Original</string>
   <string name="battery_replaced">Replaced</string>
   <string name="battery_part_history">Part History</string>
-  <string name="battery_health_summary">%1$d%% of original capacity</string>
+  <string name="battery_health_summary_fmt">%1$s of original capacity</string>
   <string name="battery_health_unavailable">Battery health unavailable</string>
   <string name="battery_health_cold">Cold</string>
   <string name="battery_health_dead">Dead</string>
@@ -88,8 +89,8 @@
   <!-- Storage screen -->
   <string name="storage_health_title">Storage health</string>
   <string name="storage_total_capacity_title">Total capacity</string>
-  <string name="storage_total_capacity_summary">%1$d %2$s</string>
-  <string name="storage_health_summary">%1$d%% lifetime remaining</string>
+  <string name="storage_total_capacity_summary_fmt"><xliff:g id="number" example="128">%1$s</xliff:g> <xliff:g id="unit" example="KB">%2$s</xliff:g></string>
+  <string name="storage_health_summary_fmt">%1$s lifetime remaining</string>
 
   <!-- Permissions -->
   <string name="grant_eval_permissions_dialog">Please grant the requested permissions to continue in evaluation mode.</string>
