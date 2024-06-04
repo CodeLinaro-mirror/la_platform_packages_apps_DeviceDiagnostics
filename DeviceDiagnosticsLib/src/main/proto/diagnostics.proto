@@ -31,6 +31,7 @@ message BatteryInfo {
     int32 state_of_health = 4;
     optional string serial = 5;
     optional string part_status = 6;
+    int32 legacy_health = 7;
 }
 
 message StorageInfo {
@@ -48,4 +49,12 @@ message DeviceReport {
     bytes attestation = 2;
     BatteryInfo battery = 3;
     StorageInfo storage = 4;
+}
+
+message BluetoothPacket {
+    oneof payload {
+        TrustedDeviceInfo trusted_device_info = 1;
+        DeviceReport device_report = 2;
+        bool ack = 3;
+    }
 }

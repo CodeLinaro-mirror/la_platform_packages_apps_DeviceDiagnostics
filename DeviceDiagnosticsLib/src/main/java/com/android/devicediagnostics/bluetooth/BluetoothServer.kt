@@ -25,40 +25,32 @@ import android.bluetooth.le.AdvertiseSettings
 import android.bluetooth.le.BluetoothLeAdvertiser
 import android.os.ParcelUuid
 import android.util.Log
+import com.android.devicediagnostics.Protos.BluetoothPacket
 import com.android.devicediagnostics.Protos.DeviceReport
 import com.android.devicediagnostics.Protos.TrustedDeviceInfo
 import com.android.devicediagnostics.runInBackground
 import java.util.UUID
-import org.json.JSONObject
 
 val SERVICE_UUID: UUID = UUID.fromString("0000b81d-0000-1000-8000-00805f9b34fb")
 private const val TAG = "BluetoothServer"
 const val CHUNK = 4096
 
-private const val PSM = "PSM"
-
-class BluetoothConnectionData(var psm: Int = 0) {
-    constructor(json: String) : this() {
-        psm = JSONObject(json).getInt(PSM)
-    }
-
-    override fun toString(): String {
-        return JSONObject().put(PSM, psm).toString()
-    }
-}
-
 object BluetoothServer {
-    private val adapter get() = BluetoothAdapter.getDefaultAdapter()
+    private val adapter
+        get() = BluetoothAdapter.getDefaultAdapter()
     private var serverSocket: BluetoothServerSocket? = null
     private var socket: BluetoothSocket? = null
-    var connectionData = BluetoothConnectionData()
-    val bluetoothEnabled get() = adapter.isEnabled
+    var connectionData = BluetoothConnectionData(0, ByteArray(0))
+    val bluetoothEnabled
+        get() = adapter.isEnabled
 
     fun start(trustedDeviceInfo: TrustedDeviceInfo, written: () -> Unit) {
         startAdvertisement()
         serverSocket = adapter.listenUsingInsecureL2capChannel()
         Log.d(TAG, "Server started with psm ${serverSocket?.psm}")
-        connectionData.psm = serverSocket!!.psm
+
+        connectionData =
+            BluetoothConnectionData(serverSocket!!.psm, trustedDeviceInfo.challenge.toByteArray())
 
         // Thread since this waits for connections and otherwise will block Ux
         runInBackground() {
@@ -66,52 +58,48 @@ object BluetoothServer {
             serverSocket!!.close()
             serverSocket = null
             advertiser!!.stopAdvertising(advertiseCallback)
-            var output = socket!!.outputStream
-            output.write(trustedDeviceInfo.toByteArray())
+
+            val packet =
+                BluetoothPacket.newBuilder().setTrustedDeviceInfo(trustedDeviceInfo).build()
+            writeBluetoothPacket(socket!!, packet)
             Log.d(TAG, "wrote start message")
             written()
         }
     }
 
-    private fun read(): ByteArray {
-        val input = socket!!.inputStream
-        var b = ByteArray(0)
-        while (true) {
-            val chunk = ByteArray(CHUNK)
-            val size = input.read(chunk)
-            b += chunk.slice(IntRange(0, size - 1))
-            if (size < CHUNK) break;
+    private fun read(): BluetoothPacket {
+        return readBluetoothPacket(socket!!)
+    }
+
+    public fun readDeviceReport(): DeviceReport {
+        val message = read()
+        if (!message.hasDeviceReport()) {
+            throw Exception("Expected DeviceReport message")
         }
-        Log.d(TAG, "read: ${b.size}")
-        socket!!.outputStream.write("Done".toByteArray())
+
+        val ack = BluetoothPacket.newBuilder().setAck(true).build()
+        writeBluetoothPacket(socket!!, ack)
+
+        close()
+        return message.deviceReport
+    }
+
+    private fun close() {
         socket!!.close()
         socket = null
-        return b
-    }
-
-    interface ReadListener {
-        fun onBluetoothRead(bytes: ByteArray)
-        fun onBluetoothError(e: Exception)
-    }
-
-    fun startAsyncRead(listener: ReadListener) {
-        runInBackground() {
-            try {
-                listener.onBluetoothRead(read())
-            } catch (e: Exception) {
-                listener.onBluetoothError(e)
-            }
-        }
     }
 
     private var advertiser: BluetoothLeAdvertiser? = null
-    private var advertiseSettings = AdvertiseSettings.Builder()
-        .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_POWER)
-        .setTimeout(0)
-        .build()
-    private var advertiseData = AdvertiseData.Builder()
-        .addServiceUuid(ParcelUuid(SERVICE_UUID))
-        .setIncludeDeviceName(true).build()
+    private var advertiseSettings =
+        AdvertiseSettings.Builder()
+            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_POWER)
+            .setTimeout(0)
+            .build()
+    private var advertiseData =
+        AdvertiseData.Builder()
+            .addServiceUuid(ParcelUuid(SERVICE_UUID))
+            .setIncludeDeviceName(true)
+            .build()
 
     private var advertiseCallback: AdvertiseCallback? = null
 

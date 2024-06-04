@@ -16,7 +16,7 @@
 
 <resources>
   <string name="app_name">DeviceDiagnostics</string>
-  <string name="app_title">Device Diagnostics</string>
+  <string name="app_title">Device diagnostics</string>
   <string name="package_name">com.android.devicediagnostics</string>
 
   <string name="activity_continue">Continue</string>
@@ -36,10 +36,10 @@
   <string name="battery_title">Battery status</string>
 
   <!-- Evaluation mode -->
-  <string name="trusted_eval_title">Trusted Evaluation</string>
-  <string name="trusted_device_title">Trusted Device</string>
+  <string name="trusted_eval_title">Trusted evaluation</string>
+  <string name="trusted_device_title">Trusted device</string>
   <string name="trusted_device_summary">Start by selecting this option on a trusted device</string>
-  <string name="evaluated_device_title">Evaluated Device</string>
+  <string name="evaluated_device_title">Evaluated device</string>
   <string name="evaluated_device_summary">When prompted to do so, select this option on the evaluated device</string>
   <string name="evaluated_scan_now">Scan now</string>
   <string name="evaluated_scan_now_summary">Scan the QR code on the trusted device in the rectangle below</string>
@@ -47,6 +47,14 @@
   <string name="evaluated_scan_select_device_title">Select trusted device</string>
   <string name="evaluated_scan_select_device_summary">Alternatively select the device from the list below</string>
   <string name="evaluated_bt_fail_title">Connection failed, please try again.</string>
+  <string name="evaluated_confirm_send_data">Confirm the report to send to the trusted device.</string>
+  <string name="evaluated_send_report">Send report</string>
+  <string name="evaluated_finalizing_report">Finalizing report...</string>
+  <string name="bluetooth_error_title">Bluetooth error</string>
+  <string name="bluetooth_error_summary">There was an error communicating with the trusted device. Please verify that Bluetooth is enabled and try again.</string>
+  <string name="sending_report">Sending report to the trusted device...</string>
+  <string name="evaluation_complete_title">Evaluation complete</string>
+  <string name="evaluation_complete_summary">The results will now appear on the trusted device</string>
 
   <!-- Battery screen -->
   <string name="battery_health_title">Health</string>
@@ -59,6 +67,12 @@
   <string name="battery_replaced">Replaced</string>
   <string name="battery_part_history">Part History</string>
   <string name="battery_health_summary">%1$d%% of original capacity</string>
+  <string name="battery_health_unavailable">Battery health unavailable</string>
+  <string name="battery_health_cold">Cold</string>
+  <string name="battery_health_dead">Dead</string>
+  <string name="battery_health_good">Good</string>
+  <string name="battery_health_overheat">Overheat</string>
+  <string name="battery_health_over_voltage">Over voltage</string>
 
   <!-- Storage screen -->
   <string name="storage_health_title">Storage health</string>
@@ -83,8 +97,33 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="pass">Pass</string>
   <string name="fail">Fail</string>
 
+  <!-- Attestation details -->
+  <string name="attestation_verified">Verified certificate</string>
+  <string name="attestation_device_locked">Device locked</string>
+  <string name="attestation_verified_boot_state">Verified boot state</string>
+  <string name="attestation_security_level">Security level</string>
+  <string name="attestation_keymaster_version">Keymaster version</string>
+  <string name="attestation_keymaster_security_level">Keymaster security level</string>
+  <string name="attestation_os_version">OS version</string>
+  <string name="attestation_brand">Brand</string>
+  <string name="attestation_device">Device</string>
+  <string name="attestation_product">Product</string>
+  <string name="attestation_serial">Serial</string>
+  <string name="attestation_imei">IMEI</string>
+  <string name="attestation_second_imei">Second IMEI</string>
+  <string name="attestation_meid">MEID</string>
+  <string name="attestation_manufacturer">Manufacturer</string>
+  <string name="attestation_model">Model</string>
+  <string name="attestation_vendor_patch_level">Vendor patch level</string>
+  <string name="attestation_boot_patch_level">Boot patch level</string>
+  <string name="yes">Yes</string>
+  <string name="no">No</string>
+  <string name="unknown">Unknown</string>
+  <string name="attestation_failed">Attestation failed</string>
+
   <!-- Trusted activity -->
   <string name="evaluation_results">Evaluation results</string>
+  <string name="attestation_results">Attestation results</string>
   <string name="imei_title">IMEI</string>
   <string name="imei2_title">Second IMEI</string>
   <string name="serial_number_title">Serial number</string>
@@ -94,6 +133,7 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="touch_sensor_status_title">Touch sensor status</string>
   <string name="attestation_details_title">Attestation details</string>
   <string name="attestation_local_failure_title">Attestation failed</string>
+  <string name="attestation_local_failure_summary">Could not determine whether device is trustworthy</string>
   <string name="attestation_remote_failure_title">Retry attestation</string>
   <string name="attestation_remote_failure_summary">Failed to verify attestation, check your connection and try again.</string>
   <string name="evaluate_mode_next_action_title">Next steps</string>
@@ -101,15 +141,15 @@ This is the result of the touch test. You can rerun the test by navigating back.
   <string name="back_to_main_title">Back to main menu</string>
   <string name="locked">Locked</string>
   <string name="not_locked">Not locked</string>
-  <string name="attestation_challenge_does_not_match">"Attestation challenge does not match"</string>
   <string name="qr_code_description">QR Code</string>
   <string name="continue_on_evaluated_title">Continue on the device being evaluated</string>
   <string name="continue_on_evaluated_summary">Complete the tests on the device that you are evaluating, then the results will appear here</string>
+  <string name="trusted_bluetooth_error_summary">There was an error communicating with the evaluated device. Please verify that Bluetooth is enabled and try again.</string>
   <string name="trusted_scan_now_title">Scan now</string>
   <string name="trusted_scan_now_summary">
     <![CDATA[
 On the device you wish to evaluate, go to\n
-Settings/DeviceDiagnostics/Evaluated Device\n
+Settings/DeviceDiagnostics/Evaluated device\n
 Follow the prompts on that device.
   ]]>
   </string>

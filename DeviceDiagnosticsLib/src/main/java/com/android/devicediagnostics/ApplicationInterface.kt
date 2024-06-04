@@ -17,25 +17,70 @@
 package com.android.devicediagnostics
 
 import android.content.Context
-import android.os.AsyncTask
+import android.os.SystemProperties
 import com.android.devicediagnostics.bluetooth.BluetoothClient
 import com.android.devicediagnostics.bluetooth.BluetoothServer
 import com.android.settingslib.qrcode.QrCamera
+import com.google.android.attestation.ParsedAttestationRecord
+import kotlin.math.min
+import kotlin.random.Random
 
-interface ApplicationInterface {
-  fun getRandomBytes(count: Int) : ByteArray
-  fun getQrCamera(context: Context, activity: QrCamera.ScannerCallback) : QrCamera
-  fun getBluetoothClient() : BluetoothClient
-  fun getBluetoothServer() : BluetoothServer
-}
-
-// Must only be called on the UI thread.
-fun runInBackground(handler: () -> Unit) {
-  val task = object : AsyncTask<Void, Void, Void>() {
-    override fun doInBackground(vararg params: Void?): Void? {
-      handler()
-      return null
+open class ApplicationInterface {
+    open fun getRandomBytes(count: Int): ByteArray {
+        return Random.nextBytes(count)
     }
-  }
-  task.execute()
+    open fun getQrCamera(context: Context, activity: QrCamera.ScannerCallback): QrCamera {
+        return QrCamera(context, activity)
+    }
+    open fun getBluetoothClient(): BluetoothClient {
+        return BluetoothClient
+    }
+    open fun getBluetoothServer(): BluetoothServer {
+        return BluetoothServer
+    }
+    open fun verifyAttestation(
+        attestation: ByteArray,
+        challenge: ByteArray
+    ): Pair<ParsedAttestationRecord?, AttestationResult> {
+        return getAttestation(attestation, challenge)
+    }
+    open fun getLaunchLevel(): Int {
+        val vendorApiLevel = getPropertyInt("ro.vendor.api_level", -1)
+        if (vendorApiLevel != -1) {
+            return vendorApiLevel
+        }
+        val boardApiLevel = getPropertyInt("ro.board.api_level", -1)
+        val firstApiLevel = getPropertyInt("ro.product.first_api_level", -1)
+        if (boardApiLevel != -1) {
+            if (firstApiLevel != -1) {
+                return min(boardApiLevel, firstApiLevel)
+            }
+            return boardApiLevel
+        }
+        return firstApiLevel
+    }
+
+    private fun getPropertyInt(key: String, defaultValue: Int): Int {
+        var value: String? = null
+        value = SystemProperties.get(key, null)
+        if (value == null) {
+            return defaultValue
+        }
+        return try {
+            Integer.parseInt(value)
+        } catch (e: Exception) {
+            defaultValue
+        }
+    }
+
+    companion object {
+        private var singleton = ApplicationInterface()
+
+        val app
+            get() = singleton
+
+        fun setApp(app: ApplicationInterface) {
+            this.singleton = app
+        }
+    }
 }
