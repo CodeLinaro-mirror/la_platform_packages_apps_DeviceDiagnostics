@@ -15,7 +15,12 @@
  */
 package com.android.devicediagnostics
 
+import android.content.Context
+import android.icu.text.DateFormat
 import android.os.AsyncTask
+import java.time.Instant
+import java.util.Date
+import java.util.Locale
 
 // Must only be called on the UI thread.
 fun runInBackground(handler: () -> Unit) {
@@ -27,4 +32,14 @@ fun runInBackground(handler: () -> Unit) {
             }
         }
     task.execute()
+}
+
+fun getDefaultLocale(context: Context): Locale {
+    return context.resources.configuration.locales.get(0)
+}
+
+fun localizeDateTimestamp(locale: Locale, seconds: Long): String {
+    val instant = Instant.ofEpochSecond(seconds)
+    val formatter = DateFormat.getDateInstance(DateFormat.LONG, locale)
+    return formatter.format(Date.from(instant))
 }

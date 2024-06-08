@@ -16,8 +16,10 @@
 
 package com.android.devicediagnostics
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.os.SystemProperties
+import android.view.accessibility.AccessibilityManager
 import com.android.devicediagnostics.bluetooth.BluetoothClient
 import com.android.devicediagnostics.bluetooth.BluetoothServer
 import com.android.settingslib.qrcode.QrCamera
@@ -26,6 +28,9 @@ import kotlin.math.min
 import kotlin.random.Random
 
 open class ApplicationInterface {
+    private val btClient = BluetoothClient()
+    private val btServer = BluetoothServer()
+
     open fun getRandomBytes(count: Int): ByteArray {
         return Random.nextBytes(count)
     }
@@ -33,10 +38,10 @@ open class ApplicationInterface {
         return QrCamera(context, activity)
     }
     open fun getBluetoothClient(): BluetoothClient {
-        return BluetoothClient
+        return btClient
     }
     open fun getBluetoothServer(): BluetoothServer {
-        return BluetoothServer
+        return btServer
     }
     open fun verifyAttestation(
         attestation: ByteArray,
@@ -58,6 +63,16 @@ open class ApplicationInterface {
             return boardApiLevel
         }
         return firstApiLevel
+    }
+
+    open fun isUsingScreenReader(context: Context): Boolean {
+        val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager?
+        if (am == null || !am.isEnabled) {
+            return false
+        }
+        val serviceInfoList =
+            am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN)
+        return serviceInfoList.isNotEmpty() || am.isTouchExplorationEnabled
     }
 
     private fun getPropertyInt(key: String, defaultValue: Int): Int {
