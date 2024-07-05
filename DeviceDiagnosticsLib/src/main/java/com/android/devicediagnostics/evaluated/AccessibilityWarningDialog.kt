@@ -13,22 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+package com.android.devicediagnostics.evaluated
 
-package com.android.devicediagnostics;
+import android.app.Activity
+import android.app.AlertDialog
+import com.android.devicediagnostics.R
 
-import org.junit.Test;
-
-import static org.junit.Assert.*;
-
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
- */
-public class ExampleUnitTest {
-
-  @Test
-  public void addition_isCorrect() {
-    assertEquals(4, 2 + 2);
-  }
+fun showAccessibilityDialog(activity: Activity, titleResId: Int, messageResId: Int) {
+    AlertDialog.Builder(activity)
+        .setTitle(titleResId)
+        .setMessage(messageResId)
+        .setPositiveButton(R.string.proceed) { _, _ -> }
+        .setNegativeButton(R.string.cancel) { _, _ -> activity.finish() }
+        .show()
 }

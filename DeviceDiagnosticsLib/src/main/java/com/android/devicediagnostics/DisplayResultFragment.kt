@@ -41,7 +41,8 @@ class DisplayResultFragment(
         findPreference<Preference>("touch")?.summary = if (tests.touchTest) pass else fail
 
         findPreference<Preference>("battery")!!.setOnPreferenceClickListener {
-            val intent = BatteryActivity.createIntent(activity!!, report.battery)
+            val intent =
+                BatteryActivity.createIntent(activity!!, report.battery, report.launchLevel)
             activity!!.startActivity(intent)
             true
         }
@@ -128,7 +129,7 @@ class DisplayResultFragment(
         }
         findPreference<Preference>("trustworthy")?.also {
             if (attestation.second == AttestationResult.VERIFIED) {
-                it.summary = attestationRecord.teeEnforced.rootOfTrust.get().verifiedBootState.name
+                it.summary = activity!!.resources.getString(getVerifiedBootStateResId(attestationRecord))
             } else {
                 it.summary = activity!!.resources.getString(R.string.no)
             }
