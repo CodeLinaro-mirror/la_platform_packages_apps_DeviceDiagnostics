@@ -26,10 +26,34 @@ prebuilt_etc {
 
 java_binary {
     name: "tradeinmode",
-    srcs: ["src/**/*.kt"],
+    srcs: ["src/**/Commands.kt"],
     main_class: "com.android.devicediagnostics.commands.Commands",
     required: ["tradeinmode.rc"],
     dex_preopt: {
         enabled: false,
     },
+}
+
+java_library {
+    name: "tradeinmode_attestation_lib",
+    srcs: [
+        "src/com/android/devicediagnostics/AttestationHelpers.kt",
+    ],
+    libs: [
+        "android-key-attestation",
+    ],
+    host_supported: true,
+}
+
+java_binary_host {
+    name: "parse_tim_attestation",
+    srcs: ["src/**/AttestationCli.kt"],
+    main_class: "com.android.devicediagnostics.commands.AttestationCli",
+    static_libs: [
+        "android-key-attestation",
+        "gson",
+        "guava",
+        "json-prebuilt",
+        "tradeinmode_attestation_lib",
+    ],
 }
