@@ -78,11 +78,11 @@
     <string name="storage_health_title" msgid="2499144010514101535">"Сактагычтын абалы"</string>
     <string name="storage_total_capacity_title" msgid="1212959252345254806">"Жалпы сыйымдуулугу"</string>
     <string name="storage_total_capacity_summary_fmt" msgid="8200454514088613447">"<xliff:g id="NUMBER">%1$s</xliff:g> <xliff:g id="UNIT">%2$s</xliff:g>⁠"</string>
-    <string name="storage_health_summary_fmt" msgid="7174241725631534273">"Канча өмүрү калды: %1$s"</string>
+    <string name="storage_health_summary_fmt" msgid="7174241725631534273">"Дагы канчага жарайт: %1$s"</string>
     <string name="grant_eval_permissions_dialog" msgid="4732263095697870167">"Текшерүү режиминде улантуу үчүн суралган уруксаттарды бериңиз."</string>
     <string name="cancel_button" msgid="7011882021431169180">"Жокко чыгаруу"</string>
     <string name="try_again_button" msgid="6015477950108798246">"Кайталоо"</string>
-    <string name="touch_test_result_title" msgid="8236119653054988245">"Тийүү сенсорун сыноо натыйжасы"</string>
+    <string name="touch_test_result_title" msgid="8236119653054988245">"Жыйынтык"</string>
     <string name="touch_test_result_summary" msgid="9215663453308287653">"Бул тийүү сенсорун сыноо жыйынтыгы. Артка кайтып, кайра сынап көрсөңүз болот."</string>
     <string name="touch_test_good_title" msgid="4008967693136685770">"Тийүү сенсору сыноодон өттү"</string>
     <string name="touch_test_bad_title" msgid="6888320344429184690">"Сыналган жок"</string>

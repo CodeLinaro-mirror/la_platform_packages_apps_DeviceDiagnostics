@@ -78,14 +78,14 @@
     <string name="storage_health_title" msgid="2499144010514101535">"स्टोरेजची स्थिती"</string>
     <string name="storage_total_capacity_title" msgid="1212959252345254806">"एकूण क्षमता"</string>
     <string name="storage_total_capacity_summary_fmt" msgid="8200454514088613447">"<xliff:g id="NUMBER">%1$s</xliff:g> <xliff:g id="UNIT">%2$s</xliff:g>⁠"</string>
-    <string name="storage_health_summary_fmt" msgid="7174241725631534273">"%1$s इतका कालावधी शिल्लक आहे"</string>
+    <string name="storage_health_summary_fmt" msgid="7174241725631534273">"%1$s शिल्लक आहे"</string>
     <string name="grant_eval_permissions_dialog" msgid="4732263095697870167">"मूल्यांकन मोडमध्ये पुढे सुरू ठेवण्यासाठी कृपया विनंती केलेल्या परवानग्या द्या."</string>
     <string name="cancel_button" msgid="7011882021431169180">"रद्द करा"</string>
     <string name="try_again_button" msgid="6015477950108798246">"पुन्हा प्रयत्न करा"</string>
     <string name="touch_test_result_title" msgid="8236119653054988245">"स्पर्श चाचणीचा परिणाम"</string>
     <string name="touch_test_result_summary" msgid="9215663453308287653">"हा स्पर्श सेन्सर चाचणीचा परिणाम आहे. मागे नेव्हिगेट करून तुम्ही चाचणी पुन्हा रन करू शकता."</string>
     <string name="touch_test_good_title" msgid="4008967693136685770">"स्‍पर्श सेन्सर चाचणी पास केली"</string>
-    <string name="touch_test_bad_title" msgid="6888320344429184690">"स्पर्श सेन्सर चाचणी अयशस्वी झाली"</string>
+    <string name="touch_test_bad_title" msgid="6888320344429184690">"स्पर्श सेन्सर चाचणी करता आली नाही"</string>
     <string name="pass" msgid="6411665547268368837">"पास"</string>
     <string name="fail" msgid="3918028202746427731">"अयशस्वी"</string>
     <string name="attestation_verified" msgid="6535873137799452259">"पडताळणी केलेले प्रमाणपत्र"</string>
@@ -136,7 +136,7 @@
     <string name="continue_on_evaluated_summary" msgid="2610517924466437207">"तुम्ही मूल्यांकन करत असलेल्या डिव्हाइसवरील चाचण्या पूर्ण करा, त्यानंतर परिणाम इथे दिसतील."</string>
     <string name="trusted_bluetooth_error_summary" msgid="2655404481798929818">"मूल्यांकन केलेल्या डिव्हाइससोबत संवाद साधताना एरर आली. कृपया ब्लूटूथ सुरू केले असल्याची पडताळणी करून पुन्हा प्रयत्न करा."</string>
     <string name="trusted_scan_now_title" msgid="6091670756288147729">"आताच स्कॅन करा"</string>
-    <string name="trusted_scan_now_summary" msgid="578587921199486348">"तुम्हाला मूल्यांकन करायच्या असलेल्या डिव्हाइसवर, सेटिंग्ज, सिस्टीम, Device Diagnostics, मूल्यांकन मोड वर जा आणि त्यानंतर मूल्यांकन केलेल्या डिव्हाइस वर जा. त्या डिव्हाइसवरील प्रॉम्प्ट फॉलो करा."</string>
+    <string name="trusted_scan_now_summary" msgid="578587921199486348">"तुम्हाला मूल्यांकन करायचे आहे, त्या डिव्हाइसवर सेटिंग्ज, सिस्टीम, Device Diagnostics, मूल्यांकन मोड वर जा आणि त्यानंतर मूल्यांकन केलेले डिव्हाइस यावर जा. त्या डिव्हाइसवरील प्रॉम्प्ट फॉलो करा."</string>
     <string name="screen_test_summary" msgid="6565006807310186664">"तुम्हाला आता स्क्रीनची मालिका दाखवली जाईल. प्रत्येक स्क्रीनचा अभ्यास करा आणि त्यामधील दोष शोधा. तुमचे समाधान झाल्यावर, पुढील स्क्रीनवर जाण्यासाठी स्क्रीनला स्पर्श करा. शेवटी, तुम्हाला स्क्रीन निर्दोष दिसत आहेत का हे विचारले जाईल."</string>
     <string name="screen_test_summary_one_shot" msgid="7447685087916591748">"तुम्हाला आता स्क्रीनची मालिका दाखवली जाईल. प्रत्येक स्क्रीनचा अभ्यास करा आणि त्यामधील दोष शोधा. पुढील स्क्रीनवर जाण्यासाठी स्क्रीनला स्पर्श करा."</string>
     <string name="screen_test_finalize" msgid="9147123495799275930">"कृपया स्क्रीनच्या स्थितीशी सर्वोत्तम प्रकारे जुळणारा खालील पर्याय निवडा."</string>
