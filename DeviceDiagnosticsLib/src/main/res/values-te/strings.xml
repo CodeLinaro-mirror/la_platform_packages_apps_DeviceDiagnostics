@@ -40,8 +40,8 @@
     <string name="evaluated_scan_now" msgid="5413803134686672845">"ఇప్పుడే స్కాన్ చేయండి"</string>
     <string name="evaluated_scan_now_summary" msgid="4225756086513777639">"దిగువున ఉన్న దీర్ఘచతురస్రాకారంలో, విశ్వసనీయ పరికరంతో QR కోడ్‌ను స్కాన్ చేయండి"</string>
     <string name="evaluated_scan_continue_summary" msgid="4316722493724296922">"మీరు QR కోడ్‌ను విజయవంతంగా స్కాన్ చేసిన తర్వాత, ఈ డివైజ్ ఆటోమేటిక్‌గా కొన్ని టెస్ట్‌లను ప్రారంభిస్తుంది."</string>
-    <string name="evaluated_scan_select_device_title" msgid="7981800769200920339">"విశ్వసనీయ పరికరాన్ని ఎంచుకోండి"</string>
-    <string name="evaluated_scan_select_device_summary" msgid="1455560796129881500">"ప్రత్యామ్నాయంగా, దిగువున ఉన్న లిస్ట్ నుండి పరికరాన్ని ఎంచుకోండి"</string>
+    <string name="evaluated_scan_select_device_title" msgid="7981800769200920339">"విశ్వసనీయ డివైజ్‌ను ఎంచుకోండి"</string>
+    <string name="evaluated_scan_select_device_summary" msgid="1455560796129881500">"ప్రత్యామ్నాయంగా, దిగువున ఉన్న లిస్ట్ నుండి డివైజ్‌ను ఎంచుకోండి"</string>
     <string name="evaluated_bt_fail_title" msgid="4085858793778843205">"కనెక్షన్ విఫలమైంది, దయచేసి మళ్లీ ట్రై చేయండి."</string>
     <string name="evaluated_confirm_send_data" msgid="1559799831924262598">"విశ్వసనీయ పరికరానికి పంపడానికి రిపోర్ట్‌ను నిర్ధారించండి."</string>
     <string name="evaluated_send_report" msgid="7692059671222319749">"రిపోర్ట్‌ను పంపండి"</string>
@@ -127,7 +127,7 @@
     <string name="attestation_remote_failure_title" msgid="8025019568951127574">"అటెస్టేషన్‌ను మళ్లీ ట్రై చేయండి"</string>
     <string name="attestation_remote_failure_summary" msgid="4213703209008514612">"అటెస్టేషన్ వెరిఫికేషన్ విఫలమైంది, మీ కనెక్షన్‌ను చెక్ చేసి, మళ్లీ ట్రై చేయండి."</string>
     <string name="evaluate_mode_next_action_title" msgid="5476169052061576163">"తర్వాతి దశలు"</string>
-    <string name="evaluate_another_title" msgid="6275248738668045886">"మరొక పరికరాన్ని ఎవాల్యుయేట్ చేయండి"</string>
+    <string name="evaluate_another_title" msgid="6275248738668045886">"మరొక డివైజ్‌ను ఎవాల్యుయేట్ చేయండి"</string>
     <string name="back_to_main_title" msgid="2496143013300121780">"ప్రధాన మెనూకు తిరిగి వెళ్లండి"</string>
     <string name="locked" msgid="2034650000550950371">"లాక్ చేయబడింది"</string>
     <string name="not_locked" msgid="1663929635666930122">"లాక్ చేయబడలేదు"</string>
