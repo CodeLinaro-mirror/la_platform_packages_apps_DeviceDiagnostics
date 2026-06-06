@@ -30,7 +30,7 @@
     <string name="manual_eval_title" msgid="4335717606581762762">"Ručni testovi"</string>
     <string name="screen_test_title" msgid="2748510049598105155">"Testiranje zaslona"</string>
     <string name="touch_test_title" msgid="4347784874948129736">"Testiranje dodira"</string>
-    <string name="component_title" msgid="6580046234562555655">"Status komponente"</string>
+    <string name="component_title" msgid="6580046234562555655">"Status komponenti"</string>
     <string name="storage_title" msgid="5921235202250843966">"Status pohrane"</string>
     <string name="battery_title" msgid="6707361668941323259">"Status baterije"</string>
     <string name="trusted_device_title" msgid="6291497999963968533">"Pouzdani uređaj"</string>
@@ -67,7 +67,7 @@
     <string name="battery_part_status" msgid="504091754655232085">"Status dijela"</string>
     <string name="battery_original" msgid="2552600989411644999">"Izvorno"</string>
     <string name="battery_replaced" msgid="2356023769075469649">"Zamijenjeno"</string>
-    <string name="battery_part_history" msgid="5669260842330985767">"Povijest dijela"</string>
+    <string name="battery_part_history" msgid="5669260842330985767">"Povijest komponente"</string>
     <string name="battery_health_summary_fmt" msgid="4363832259742003306">"%1$s izvornog kapaciteta"</string>
     <string name="battery_health_unavailable" msgid="5093923315136769788">"Stanje baterije nije dostupno"</string>
     <string name="battery_health_cold" msgid="4164463402047143412">"Niska"</string>
@@ -76,16 +76,16 @@
     <string name="battery_health_overheat" msgid="8745643548393640213">"Pregrijana"</string>
     <string name="battery_health_over_voltage" msgid="1970205983413868560">"Prejaki napon"</string>
     <string name="storage_health_title" msgid="2499144010514101535">"Zdravlje pohrane"</string>
-    <string name="storage_total_capacity_title" msgid="1212959252345254806">"Ukupan kapacitet"</string>
+    <string name="storage_total_capacity_title" msgid="1212959252345254806">"Ukupni kapacitet"</string>
     <string name="storage_total_capacity_summary_fmt" msgid="8200454514088613447">"<xliff:g id="NUMBER">%1$s</xliff:g> <xliff:g id="UNIT">%2$s</xliff:g>"</string>
     <string name="storage_health_summary_fmt" msgid="7174241725631534273">"Preostalo je %1$s životnog vijeka"</string>
     <string name="grant_eval_permissions_dialog" msgid="4732263095697870167">"Dodijelite zatražena dopuštenja da biste nastavili u načinu procjene."</string>
     <string name="cancel_button" msgid="7011882021431169180">"Odustani"</string>
-    <string name="try_again_button" msgid="6015477950108798246">"Pokušaj ponovo"</string>
+    <string name="try_again_button" msgid="6015477950108798246">"Pokušaj ponovno"</string>
     <string name="touch_test_result_title" msgid="8236119653054988245">"Rezultat testiranja dodira"</string>
-    <string name="touch_test_result_summary" msgid="9215663453308287653">"Ovo je rezultat testiranja dodira. Ako se vratite, možete ponovo pokrenuti testiranje."</string>
-    <string name="touch_test_good_title" msgid="4008967693136685770">"Senzor za dodir uspješno je prošao testiranje"</string>
-    <string name="touch_test_bad_title" msgid="6888320344429184690">"Testiranje senzora za dodir nije uspjelo"</string>
+    <string name="touch_test_result_summary" msgid="9215663453308287653">"Ovo je rezultat testiranja dodira. Ako se vratite, možete ponovno pokrenuti testiranje."</string>
+    <string name="touch_test_good_title" msgid="4008967693136685770">"Senzor za dodir prošao je test"</string>
+    <string name="touch_test_bad_title" msgid="6888320344429184690">"Senzor za dodir nije prošao test"</string>
     <string name="pass" msgid="6411665547268368837">"Prošao je procjenu"</string>
     <string name="fail" msgid="3918028202746427731">"Nije prošao procjenu"</string>
     <string name="attestation_verified" msgid="6535873137799452259">"Potvrđeni certifikat"</string>

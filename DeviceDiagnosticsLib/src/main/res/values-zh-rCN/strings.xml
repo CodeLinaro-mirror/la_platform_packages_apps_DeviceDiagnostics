@@ -24,7 +24,7 @@
     <string name="unavailable" msgid="7842920330665850121">"不可用"</string>
     <string name="bluetooth_connecting" msgid="7966802493158307502">"正在连接…"</string>
     <string name="component_health_title" msgid="6177813132789269842">"组件健康度"</string>
-    <string name="component_health_summary" msgid="2799337555706868947">"进行手动测试并查看电池和存储空间状况"</string>
+    <string name="component_health_summary" msgid="2799337555706868947">"执行手动测试并查看电池和存储空间的健康度"</string>
     <string name="evaluation_mode_title" msgid="5845218248059550975">"评估模式"</string>
     <string name="evaluation_mode_summary" msgid="7327453519906858863">"用一台设备评估另一台设备"</string>
     <string name="manual_eval_title" msgid="4335717606581762762">"手动测试"</string>
@@ -34,9 +34,9 @@
     <string name="storage_title" msgid="5921235202250843966">"存储空间状态"</string>
     <string name="battery_title" msgid="6707361668941323259">"电池状态"</string>
     <string name="trusted_device_title" msgid="6291497999963968533">"可信设备"</string>
-    <string name="eval_mode_trusted_device_summary" msgid="8217291325895255590">"评估另一台设备。该过程需要联网。"</string>
-    <string name="evaluated_device_title" msgid="5546625787928257821">"所评估的设备"</string>
-    <string name="eval_mode_evaluated_device_summary" msgid="3636314493314426253">"运行将由另一台设备验证的诊断测试。"</string>
+    <string name="eval_mode_trusted_device_summary" msgid="8217291325895255590">"用于评估另一台设备。该过程需要联网。"</string>
+    <string name="evaluated_device_title" msgid="5546625787928257821">"受评估的设备"</string>
+    <string name="eval_mode_evaluated_device_summary" msgid="3636314493314426253">"运行诊断测试，由另一台设备进行验证。"</string>
     <string name="evaluated_scan_now" msgid="5413803134686672845">"立即扫描"</string>
     <string name="evaluated_scan_now_summary" msgid="4225756086513777639">"将下方的方框对准可信设备上的二维码进行扫描"</string>
     <string name="evaluated_scan_continue_summary" msgid="4316722493724296922">"您成功扫描二维码后，此设备将自动开始一系列测试。"</string>
@@ -64,7 +64,7 @@
     <string name="battery_first_usage_date" msgid="1183985039020984695">"首次使用日期"</string>
     <string name="battery_cycle_count" msgid="1002728954996996785">"循环次数"</string>
     <string name="battery_serial_number" msgid="2784394586800439008">"序列号"</string>
-    <string name="battery_part_status" msgid="504091754655232085">"部件状态"</string>
+    <string name="battery_part_status" msgid="504091754655232085">"零件状态"</string>
     <string name="battery_original" msgid="2552600989411644999">"原电池"</string>
     <string name="battery_replaced" msgid="2356023769075469649">"更换的电池"</string>
     <string name="battery_part_history" msgid="5669260842330985767">"零件信息"</string>
@@ -83,9 +83,9 @@
     <string name="cancel_button" msgid="7011882021431169180">"取消"</string>
     <string name="try_again_button" msgid="6015477950108798246">"请重试"</string>
     <string name="touch_test_result_title" msgid="8236119653054988245">"触控测试结果"</string>
-    <string name="touch_test_result_summary" msgid="9215663453308287653">"这是触控测试的结果。您可以返回并重新运行测试。"</string>
+    <string name="touch_test_result_summary" msgid="9215663453308287653">"以下为触控测试的结果。您可以返回并重新运行测试。"</string>
     <string name="touch_test_good_title" msgid="4008967693136685770">"已通过触控传感器测试"</string>
-    <string name="touch_test_bad_title" msgid="6888320344429184690">"未通过触摸传感器测试"</string>
+    <string name="touch_test_bad_title" msgid="6888320344429184690">"未通过触控传感器测试"</string>
     <string name="pass" msgid="6411665547268368837">"通过"</string>
     <string name="fail" msgid="3918028202746427731">"未通过"</string>
     <string name="attestation_verified" msgid="6535873137799452259">"已验证证书"</string>
@@ -136,9 +136,9 @@
     <string name="continue_on_evaluated_summary" msgid="2610517924466437207">"在要评估的设备上完成测试后，结果会显示在此处。"</string>
     <string name="trusted_bluetooth_error_summary" msgid="2655404481798929818">"与评估的设备通信时出错。请确认蓝牙已启用，然后再试。"</string>
     <string name="trusted_scan_now_title" msgid="6091670756288147729">"立即扫描"</string>
-    <string name="trusted_scan_now_summary" msgid="578587921199486348">"在要评估的设备上，依次前往“设置”“系统”“设备诊断”“评估模式”“所评估的设备”。按照设备上的提示操作。"</string>
+    <string name="trusted_scan_now_summary" msgid="578587921199486348">"在要评估的设备上，依次前往“设置”“系统”“设备诊断”“评估模式”“受评估的设备”。按照设备上的提示操作。"</string>
     <string name="screen_test_summary" msgid="6565006807310186664">"现在，系统将显示一系列画面。请检查每一个画面，看看是否有缺陷。检查完一个画面后，轻触该画面即可进入下一个画面。最后，系统会询问您这些画面看起来是否无瑕疵。"</string>
     <string name="screen_test_summary_one_shot" msgid="7447685087916591748">"现在，系统将显示一系列画面。请检查每一个画面，看看是否有缺陷。轻触当前画面可进入下一个画面。"</string>
     <string name="screen_test_finalize" msgid="9147123495799275930">"请在下方选择与屏幕状况最相符的选项。"</string>
-    <string name="touch_test_summary" msgid="5989536270591433560">"现在，系统将显示红色画面。\n\n用手指在画面上滑动，直到画面完全变白。如果您无法将画面的某个部分变白，请快速点按画面，以表明触控传感器未完全正常运行。\n\n"</string>
+    <string name="touch_test_summary" msgid="5989536270591433560">"现在，系统将显示红色画面。\n\n用手指在画面上滑动，直到画面完全变白。如果部分画面无法变白，请快速点按画面，表明触控传感器未完全正常运行。\n\n"</string>
 </resources>

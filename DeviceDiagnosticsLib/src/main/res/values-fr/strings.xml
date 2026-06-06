@@ -83,7 +83,7 @@
     <string name="cancel_button" msgid="7011882021431169180">"Annuler"</string>
     <string name="try_again_button" msgid="6015477950108798246">"Réessayer"</string>
     <string name="touch_test_result_title" msgid="8236119653054988245">"Résultat du test du capteur"</string>
-    <string name="touch_test_result_summary" msgid="9215663453308287653">"Il s\'agit du résultat du test du capteur. Vous pouvez réexécuter le test en revenant en arrière."</string>
+    <string name="touch_test_result_summary" msgid="9215663453308287653">"Voici le résultat du test du capteur. Vous pouvez réexécuter le test en revenant en arrière."</string>
     <string name="touch_test_good_title" msgid="4008967693136685770">"Le test du capteur tactile a réussi"</string>
     <string name="touch_test_bad_title" msgid="6888320344429184690">"Le test du capteur tactile a échoué"</string>
     <string name="pass" msgid="6411665547268368837">"Réussite"</string>
@@ -137,7 +137,7 @@
     <string name="trusted_bluetooth_error_summary" msgid="2655404481798929818">"Une erreur s\'est produite lors de la communication avec l\'appareil évalué. Veuillez vérifier que le Bluetooth est activé, puis réessayez."</string>
     <string name="trusted_scan_now_title" msgid="6091670756288147729">"Scanner"</string>
     <string name="trusted_scan_now_summary" msgid="578587921199486348">"Sur l\'appareil que vous souhaitez évaluer, sélectionnez \"Paramètres\", \"Système\", \"Diagnostic de l\'appareil\", \"Mode évaluation\", puis \"Appareil évalué\". Suivez les invites sur cet appareil."</string>
-    <string name="screen_test_summary" msgid="6565006807310186664">"Une série d\'écrans s\'affiche alors. Étudiez chacun d\'entre eux et recherchez les défauts. Une fois que c\'est fait, touchez l\'écran pour passer à l\'écran suivant. À la fin, on vous demandera si les écrans semblent intacts."</string>
+    <string name="screen_test_summary" msgid="6565006807310186664">"Une série d\'écrans va s\'afficher. Étudiez chacun d\'entre eux et recherchez les défauts. Une fois que c\'est fait, touchez l\'écran pour passer à l\'écran suivant. À la fin, on vous demandera si les écrans semblent intacts."</string>
     <string name="screen_test_summary_one_shot" msgid="7447685087916591748">"Une série d\'écrans va s\'afficher. Étudiez chacun d\'entre eux et recherchez les défauts. Touchez l\'écran pour passer à l\'écran suivant."</string>
     <string name="screen_test_finalize" msgid="9147123495799275930">"Veuillez sélectionner ci-dessous l\'option qui correspond le mieux à l\'état de l\'écran."</string>
     <string name="touch_test_summary" msgid="5989536270591433560">"Un écran rouge va s\'afficher.\n \nBalayez l\'écran avec votre doigt jusqu\'à ce qu\'il devienne entièrement blanc. Si vous ne parvenez pas à rendre une partie de l\'écran blanche, appuyez brièvement sur l\'écran pour indiquer que le capteur tactile ne fonctionne pas complètement.\n \n"</string>

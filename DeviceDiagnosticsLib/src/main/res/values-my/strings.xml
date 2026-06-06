@@ -18,7 +18,7 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name" msgid="4531685026837318886">"စက် အမှားရှာဖွေမှုများ"</string>
-    <string name="app_title" msgid="2766786539301072967">"စက်၏ ပြဿနာ ရှာဖွေဖော်ထုတ်ခြင်း"</string>
+    <string name="app_title" msgid="2766786539301072967">"စက်၏ ပြဿနာ ရှာဖွေခြင်း"</string>
     <string name="activity_continue" msgid="2190118984182069151">"ရှေ့ဆက်ရန်"</string>
     <string name="proceed" msgid="8922926495095369132">"ဆက်လုပ်ရန်"</string>
     <string name="unavailable" msgid="7842920330665850121">"မရနိုင်ပါ"</string>
@@ -49,7 +49,7 @@
     <string name="bluetooth_error_title" msgid="4352617586275775499">"ဘလူးတုသ် အမှားအယွင်း"</string>
     <string name="bluetooth_error_summary" msgid="8411286861814582793">"စိတ်ချရသည့်စက်ပစ္စည်းနှင့် ချိတ်ဆက်ရာတွင် အမှားဖြစ်သွားသည်။ ဘလူးတုသ်ဖွင့်ထားကြောင်း အတည်ပြုပြီး ထပ်စမ်းကြည့်ပါ။"</string>
     <string name="sending_report" msgid="8735615783234611336">"စိတ်ချရသည့်စက်ပစ္စည်းသို့ အစီရင်ခံစာ ပို့နေသည်…"</string>
-    <string name="evaluation_complete_title" msgid="2503185542217582851">"အကဲဖြတ်မှု ပြီးပါပြီ"</string>
+    <string name="evaluation_complete_title" msgid="2503185542217582851">"အကဲဖြတ် ပြီးပါပြီ"</string>
     <string name="evaluation_complete_summary" msgid="1899365605498435450">"စိတ်ချရသည့်စက်ပစ္စည်းတွင် ရလဒ်များကို ယခုပြပါမည်"</string>
     <string name="screen_test_result_title" msgid="4741510800317631056">"စခရင် စစ်ဆေးချက်ရလဒ်"</string>
     <string name="screen_test_good_result_title" msgid="8032695232528965724">"ကောင်းသည်"</string>
@@ -106,7 +106,7 @@
     <string name="attestation_model" msgid="8223243376214262662">"မိုဒယ်"</string>
     <string name="attestation_vendor_patch_level" msgid="5961013660410857720">"ရောင်းသူ၏ ပက်ချ်အဆင့်"</string>
     <string name="attestation_boot_patch_level" msgid="6266071138457400006">"စနစ်စတင်မှု ပက်ချ်အဆင့်"</string>
-    <string name="yes" msgid="6686215078709381643">"ဟုတ်ပါသည်"</string>
+    <string name="yes" msgid="6686215078709381643">"Yes"</string>
     <string name="no" msgid="5957591978126937912">"မဟုတ်ပါ"</string>
     <string name="unknown" msgid="6936738212381747979">"မသိ"</string>
     <string name="attestation_failed" msgid="7989272430189028826">"အထောက်အထားပြခြင်း မအောင်မြင်ပါ"</string>
