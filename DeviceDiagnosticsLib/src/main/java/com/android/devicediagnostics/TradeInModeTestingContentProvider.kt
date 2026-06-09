@@ -26,7 +26,6 @@ import android.os.IBinder
 import android.os.ITradeInMode
 import android.os.ServiceManager
 import android.util.Slog
-import com.android.tradeinmode.flags.Flags.enableTradeInMode
 
 private const val TAG = "TradeInMode"
 
@@ -80,10 +79,6 @@ class TradeInModeTestingContentProvider : ContentProvider() {
         }
 
         override fun getString(column: Int): String {
-            if (!enableTradeInMode()) {
-                throw Exception("Trade-in mode flag not enabled")
-            }
-
             var b: IBinder = ServiceManager.getServiceOrThrow("tradeinmode")
             var service: ITradeInMode = ITradeInMode.Stub.asInterface(b)
             if (selection == "start") {

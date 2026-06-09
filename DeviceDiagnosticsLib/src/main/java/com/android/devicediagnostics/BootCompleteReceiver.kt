@@ -23,11 +23,9 @@ import android.os.IBinder
 import android.os.ITradeInMode
 import android.os.ServiceManager
 import android.util.Slog
-import com.android.tradeinmode.flags.Flags.enableTradeInMode
 
 class BootCompleteReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (!enableTradeInMode()) return
         var b: IBinder? = ServiceManager.getService("tradeinmode")
         if (b != null) {
             var service: ITradeInMode = ITradeInMode.Stub.asInterface(b)
