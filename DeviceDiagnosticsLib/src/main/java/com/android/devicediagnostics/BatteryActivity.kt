@@ -110,7 +110,12 @@ class BatteryInfoFragment(private val diagnostics: BatteryInfo, private val laun
 
         findPreference<Preference>("part_status")!!.also {
             if (diagnostics.hasPartStatus()) {
-                it.summary = diagnostics.partStatus
+                it.summary =
+                    when (diagnostics.partStatus) {
+                        "original" -> getString(R.string.battery_original)
+                        "replaced" -> getString(R.string.battery_replaced)
+                        else -> diagnostics.partStatus
+                    }
             } else {
                 it.summary = getString(R.string.unknown)
                 it.isVisible = launchLevel > Build.VERSION_CODES.VANILLA_ICE_CREAM

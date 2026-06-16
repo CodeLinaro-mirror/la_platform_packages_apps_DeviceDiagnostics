@@ -21,7 +21,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import com.android.devicediagnostics.Protos.BatteryInfo
-import com.android.devicediagnostics.R
 
 fun getBatteryInfo(context: Context): BatteryInfo {
     val builder = BatteryInfo.newBuilder()
@@ -47,9 +46,9 @@ fun getBatteryInfo(context: Context): BatteryInfo {
 
     val status = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_PART_STATUS)
     if (status == BatteryManager.PART_STATUS_ORIGINAL) {
-        builder.setPartStatus(context.resources.getString(R.string.battery_original))
+        builder.setPartStatus("original")
     } else if (status == BatteryManager.PART_STATUS_REPLACED) {
-        builder.setPartStatus(context.resources.getString(R.string.battery_replaced))
+        builder.setPartStatus("replaced")
     }
     val serial = bm.getStringProperty(BatteryManager.BATTERY_PROPERTY_SERIAL_NUMBER)
     if (!serial.isNullOrEmpty()) {
