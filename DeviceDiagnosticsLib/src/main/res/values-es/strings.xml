@@ -90,7 +90,7 @@
     <string name="fail" msgid="3918028202746427731">"No superada"</string>
     <string name="attestation_verified" msgid="6535873137799452259">"Certificado verificado"</string>
     <string name="attestation_device_locked" msgid="1423476869833029478">"Dispositivo bloqueado"</string>
-    <string name="attestation_verified_boot_state" msgid="6360953823092860181">"Estado de inicio verificado"</string>
+    <string name="attestation_verified_boot_state" msgid="6360953823092860181">"Estado de arranque verificado"</string>
     <string name="attestation_security_level" msgid="6633918464653325429">"Nivel de seguridad"</string>
     <string name="attestation_keymaster_version" msgid="7041962401293637901">"Versión de Keymaster"</string>
     <string name="attestation_keymaster_security_level" msgid="6412203863981781483">"Nivel de seguridad de Keymaster"</string>
