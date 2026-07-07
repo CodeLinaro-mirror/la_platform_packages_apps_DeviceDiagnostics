@@ -142,9 +142,19 @@ class QrCodeDisplayActivity : CollapsingToolbarBaseActivity() {
 
         setContentView(R.layout.activity_one_fragment)
         setTitle(R.string.evaluation_mode_title)
+        permissions.restoreState(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        permissions.saveState(outState)
     }
 
     private fun onPermissionsGranted() {
+        // Don't add a new fragment if one was already restored by the FragmentManager.
+        if (supportFragmentManager.findFragmentById(R.id.fragment_container_view) != null) {
+            return
+        }
         supportFragmentManager.commit {
             setReorderingAllowed(true)
             add(R.id.fragment_container_view, QrCodeDisplayFragment())

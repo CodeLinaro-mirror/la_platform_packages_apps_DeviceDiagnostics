@@ -18,6 +18,7 @@ package com.android.devicediagnostics
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,21 +27,23 @@ import androidx.appcompat.app.AlertDialog
 class PermissionsHelper(
     private val activity: ComponentActivity,
     private val permissions: Array<String>,
-    private val onPermissionsGranted: () -> Unit
+    private val onPermissionsGranted: () -> Unit,
 ) {
     private var permissionsDeniedOnce = false
-    private val requestPermissions =
-        activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            permissions ->
-            handlePermissions(permissions)
-        }
     private var active = false
 
-    private fun handlePermissions(permissions: Map<String, Boolean>) {
-        if (!permissions.entries.all { it.value }) {
+    private val requestPermissions =
+        activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            handlePermissions(it)
+        }
+
+    private fun handlePermissions(result: Map<String, Boolean>) {
+        val allGranted = permissions.all { perm -> result[perm] == true }
+        if (!allGranted) {
             requestPermissionsAgain()
             return
         }
+        active = false
         onPermissionsGranted()
     }
 
@@ -48,6 +51,10 @@ class PermissionsHelper(
         if (active) {
             return
         }
+        launchRequest()
+    }
+
+    private fun launchRequest() {
         active = true
         requestPermissions.launch(permissions)
     }
@@ -55,10 +62,10 @@ class PermissionsHelper(
     private fun requestPermissionsAgain() {
         val builder = AlertDialog.Builder(activity)
         builder.setMessage(R.string.grant_eval_permissions_dialog)
+        builder.setOnCancelListener { active = false }
         builder.setNegativeButton(
             R.string.cancel_button,
             DialogInterface.OnClickListener { _, _ ->
-                active = false
                 activity.finish()
             }
         )
@@ -69,6 +76,7 @@ class PermissionsHelper(
                 // one failure
                 // we have to direct them to the Settings app to correct things.
                 if (permissionsDeniedOnce) {
+                    active = false
                     activity.startActivity(
                         Intent().apply {
                             action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
@@ -80,13 +88,27 @@ class PermissionsHelper(
                                 )
                         }
                     )
-                    active = false
                 } else {
-                    requestPermissions.launch(permissions)
                     permissionsDeniedOnce = true
+                    launchRequest()
                 }
-            }
+            },
         )
         builder.show()
+    }
+
+    fun restoreState(savedInstanceState: Bundle?) {
+        active = savedInstanceState?.getBoolean(KEY_ACTIVE, false) ?: false
+        permissionsDeniedOnce = savedInstanceState?.getBoolean(KEY_DENIED_ONCE, false) ?: false
+    }
+
+    fun saveState(outState: Bundle) {
+        outState.putBoolean(KEY_ACTIVE, active)
+        outState.putBoolean(KEY_DENIED_ONCE, permissionsDeniedOnce)
+    }
+
+    companion object {
+        private const val KEY_ACTIVE = "permissions_helper_active"
+        private const val KEY_DENIED_ONCE = "permissions_helper_denied_once"
     }
 }
