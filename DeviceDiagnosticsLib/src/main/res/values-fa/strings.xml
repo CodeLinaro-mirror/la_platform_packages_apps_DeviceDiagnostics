@@ -117,7 +117,7 @@
     <string name="imei_title" msgid="4360390946838995750">"IMEI"</string>
     <string name="imei2_title" msgid="4414064408324667040">"‏‫IMEI دوم"</string>
     <string name="serial_number_title" msgid="1361280023487536604">"شماره سریال"</string>
-    <string name="bootloader_locked_title" msgid="4498089738937695995">"‏‫Bootloader قفل است"</string>
+    <string name="bootloader_locked_title" msgid="4498089738937695995">"راه‌انداز سیستم قفل است"</string>
     <string name="trustworthy_title" msgid="5360267928618795351">"قابل‌اعتماد بودن دستگاه"</string>
     <string name="display_status_title" msgid="7827806798539639832">"وضعیت نمایشگر"</string>
     <string name="touch_sensor_status_title" msgid="5595027618553558639">"وضعیت حسگر لمسی"</string>
