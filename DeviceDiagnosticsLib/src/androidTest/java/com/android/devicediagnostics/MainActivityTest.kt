@@ -48,7 +48,7 @@ import com.google.android.attestation.ParsedAttestationRecord
 import com.google.protobuf.ByteString
 import java.nio.charset.Charset
 import org.hamcrest.Matcher
-import org.junit.Assert.assertEquals
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
@@ -97,7 +97,7 @@ class MainActivityTest : ActivityTest() {
 
         val activityScenario = launch(MainActivity::class.java)
         activityScenario.onActivity { activity: Activity ->
-            assertEquals(activity.title, "Device diagnostics")
+            assertThat(activity.title).isEqualTo("Device diagnostics")
         }
         onView(withText("Evaluation mode")).perform(click())
         onView(withText("Evaluated device")).check(matches(isDisplayed()))
@@ -154,10 +154,10 @@ class MainActivityTest : ActivityTest() {
         verify(btClient, times(1)).sendReport(reportCaptor.capture())
         val report = reportCaptor.firstValue
 
-        assert(report.tests.screenTest)
-        assert(!report.tests.touchTest)
-        assert(report.attestation.certificates.isEmpty() != report.attestation.error.isEmpty())
-        assert(report.oldAttestation.isEmpty())
+        assertThat(report.tests.screenTest).isTrue()
+        assertThat(report.tests.touchTest).isFalse()
+        assertThat(report.attestation.certificates.isEmpty()).isNotEqualTo(report.attestation.error.isEmpty())
+        assertThat(report.oldAttestation).isEmpty()
     }
 
     @Test
@@ -167,7 +167,7 @@ class MainActivityTest : ActivityTest() {
 
         val activityScenario = launch(MainActivity::class.java)
         activityScenario.onActivity { activity: Activity ->
-            assertEquals(activity.title, "Device diagnostics")
+            assertThat(activity.title).isEqualTo("Device diagnostics")
         }
 
         val challenge = ByteArray(32)

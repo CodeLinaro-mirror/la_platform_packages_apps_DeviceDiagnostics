@@ -26,7 +26,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.android.devicediagnostics.evaluated.ScreenTestIntroActivity
 import com.android.devicediagnostics.evaluated.TouchTestIntroActivity
-import org.junit.Assert.assertEquals
+import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -42,7 +42,7 @@ class AccessibilityTests : ActivityTest() {
     fun testScreenTestContinue() {
         val activityScenario = launch(ScreenTestIntroActivity::class.java)
         activityScenario.onActivity { activity: Activity ->
-            assertEquals(activity.title, "Display test")
+            assertThat(activity.title).isEqualTo("Display test")
         }
 
         onView(withText(R.string.cancel)).check(matches(isDisplayed()))
@@ -56,7 +56,7 @@ class AccessibilityTests : ActivityTest() {
     fun testTouchTestContinue() {
         val activityScenario = launch(TouchTestIntroActivity::class.java)
         activityScenario.onActivity { activity: Activity ->
-            assertEquals(activity.title, "Touch test")
+            assertThat(activity.title).isEqualTo("Touch test")
         }
 
         onView(withText(R.string.cancel)).check(matches(isDisplayed()))
