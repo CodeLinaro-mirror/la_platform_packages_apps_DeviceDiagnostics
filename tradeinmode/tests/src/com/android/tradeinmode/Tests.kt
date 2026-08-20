@@ -17,8 +17,8 @@
 package com.android.tradeinmode
 
 import com.android.compatibility.common.util.FeatureUtil
+import com.google.common.truth.Truth.assertThat
 import org.json.JSONObject
-import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class UserdebugTradeInModeTests : TradeInModeTestBase() {
@@ -29,7 +29,7 @@ class UserdebugTradeInModeTests : TradeInModeTestBase() {
         }
 
         val result = mDevice.executeShellV2Command("tradeinmode wait-until-ready getstatus")
-        assertEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isEqualTo(0)
 
         val root = JSONObject(result.getStdout())
         checkGetStatus(root, FeatureUtil.hasTelephony(mDevice))
