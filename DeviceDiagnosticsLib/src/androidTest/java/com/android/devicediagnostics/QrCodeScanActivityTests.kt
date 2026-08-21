@@ -26,7 +26,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.devicediagnostics.bluetooth.BluetoothServer
 import com.android.devicediagnostics.trusted.QrCodeDisplayActivity
-import org.junit.Assert.assertEquals
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
@@ -42,7 +42,7 @@ class QrCodeScanActivityTests : ActivityTest() {
 
         val activityScenario = launch(QrCodeDisplayActivity::class.java)
         activityScenario.onActivity { activity: Activity ->
-            assertEquals(activity.title, getString(R.string.evaluation_mode_title))
+            assertThat(activity.title).isEqualTo(getString(R.string.evaluation_mode_title))
         }
 
         // Verify that we started waiting for the bluetooth server.

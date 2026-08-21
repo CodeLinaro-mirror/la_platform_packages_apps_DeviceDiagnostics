@@ -30,12 +30,9 @@ import java.io.File
 import kotlin.time.DurationUnit
 import kotlin.time.TimeSource
 import kotlin.time.toDuration
+import com.google.common.truth.Truth.assertThat
 import org.json.JSONObject
 import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,14 +72,14 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
 
         // Normal shell commands should not work.
         var result = mDevice.executeShellV2Command("ls -l /")
-        assertNotEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isNotEqualTo(0)
 
         result = mDevice.executeShellV2Command("tradeinmode wait-until-ready state")
-        assertEquals(result.getExitCode(), 0)
-        assertEquals(result.getStdout().trim(), "setup")
+        assertThat(result.getExitCode()).isEqualTo(0)
+        assertThat(result.getStdout().trim()).isEqualTo("setup")
 
         result = mDevice.executeShellV2Command("tradeinmode wait-until-ready getstatus")
-        assertEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isEqualTo(0)
 
         val root = JSONObject(result.getStdout())
         checkGetStatus(root, hasTelephony)
@@ -102,7 +99,7 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
 
         // Normal shell commands should not work.
         var result = mDevice.executeShellV2Command("stat /")
-        assertNotEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isNotEqualTo(0)
 
         result = mDevice.executeShellV2Command("tradeinmode wait-until-ready evaluate")
         RunUtil.getDefault().sleep(PAUSE_MS)
@@ -110,14 +107,14 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
 
         // Normal shell commands should work now.
         result = mDevice.executeShellV2Command("stat /")
-        assertEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isEqualTo(0)
 
         // Wait for the "settings" service to be online.
         waitForCommandService("settings")
 
         // Setup should be complete.
-        assertEquals(getSettingInt("global", "device_provisioned", 0), 1)
-        assertEquals(getSettingInt("secure", "user_setup_complete", 0), 1)
+        assertThat(getSettingInt("global", "device_provisioned", 0)).isEqualTo(1)
+        assertThat(getSettingInt("secure", "user_setup_complete", 0)).isEqualTo(1)
 
         // Create a temporary file and validate that it exists.
         val tempData = "test string"
@@ -126,16 +123,16 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
         Files.write(tempData.toByteArray(Charsets.UTF_8), tempFile)
         val remotePath = "/data/local/tmp/" + tempFile.getName()
         mDevice.pushFile(tempFile, remotePath)
-        assertEquals(mDevice.executeShellCommand("cat " + remotePath), tempData)
+        assertThat(mDevice.executeShellCommand("cat " + remotePath)).isEqualTo(tempData)
 
         // Reboot. A wipe should have been performed and the file should be gone.
         mDevice.rebootUntilOnline()
         result = mDevice.executeShellV2Command("cat " + remotePath)
-        assertNotEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isNotEqualTo(0)
 
         // We should be back in SUW.
-        assertEquals(getSettingInt("global", "device_provisioned", 0), 0)
-        assertEquals(getSettingInt("secure", "user_setup_complete", 0), 0)
+        assertThat(getSettingInt("global", "device_provisioned", 0)).isEqualTo(0)
+        assertThat(getSettingInt("secure", "user_setup_complete", 0)).isEqualTo(0)
     }
 
     // This checks that tradeinmode evaluate works in userdebug, without
@@ -156,13 +153,13 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
 
         // Normal shell commands should work.
         var result = mDevice.executeShellV2Command("stat /")
-        assertEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isEqualTo(0)
 
         waitForCommandService("settings")
 
         // SUW should be active.
-        assertEquals(getSettingInt("global", "device_provisioned", 0), 0)
-        assertEquals(getSettingInt("secure", "user_setup_complete", 0), 0)
+        assertThat(getSettingInt("global", "device_provisioned", 0)).isEqualTo(0)
+        assertThat(getSettingInt("secure", "user_setup_complete", 0)).isEqualTo(0)
 
         result = mDevice.executeShellV2Command("tradeinmode wait-until-ready evaluate")
         RunUtil.getDefault().sleep(PAUSE_MS)
@@ -175,8 +172,8 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
         try {
             waitForDevice({ getSettingInt("global", "device_provisioned", 0) == 1 })
         } catch (e: Exception) {}
-        assertEquals(getSettingInt("global", "device_provisioned", 0), 1)
-        assertEquals(getSettingInt("secure", "user_setup_complete", 0), 1)
+        assertThat(getSettingInt("global", "device_provisioned", 0)).isEqualTo(1)
+        assertThat(getSettingInt("secure", "user_setup_complete", 0)).isEqualTo(1)
 
         // Create a temporary file and validate that it exists.
         val tempData = "test string"
@@ -185,68 +182,68 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
         Files.write(tempData.toByteArray(Charsets.UTF_8), tempFile)
         val remotePath = "/data/local/tmp/" + tempFile.getName()
         mDevice.pushFile(tempFile, remotePath)
-        assertEquals(mDevice.executeShellCommand("cat " + remotePath), tempData)
+        assertThat(mDevice.executeShellCommand("cat " + remotePath)).isEqualTo(tempData)
 
         result = mDevice.executeShellV2Command("tradeinmode state")
-        assertEquals(result.getExitCode(), 0)
-        assertEquals(result.getStdout().trim(), "evaluation")
+        assertThat(result.getExitCode()).isEqualTo(0)
+        assertThat(result.getStdout().trim()).isEqualTo("evaluation")
 
         // Reboot. A wipe should have been performed and the file should be gone.
         mDevice.rebootUntilOnline()
         result = mDevice.executeShellV2Command("cat " + remotePath)
-        assertNotEquals(result.getExitCode(), 0)
+        assertThat(result.getExitCode()).isNotEqualTo(0)
 
         // We should be back in SUW.
-        assertEquals(getSettingInt("global", "device_provisioned", 0), 0)
-        assertEquals(getSettingInt("secure", "user_setup_complete", 0), 0)
+        assertThat(getSettingInt("global", "device_provisioned", 0)).isEqualTo(0)
+        assertThat(getSettingInt("secure", "user_setup_complete", 0)).isEqualTo(0)
     }
 
     public fun checkGetStatus(root: JSONObject, hasTelephony: Boolean) {
-        assertTrue(root.has("serial"))
-        assertNotEquals(root.getString("serial"), "")
-        assertTrue(root.has("launch_level"))
-        assertTrue(root.getInt("launch_level") > 0)
+        assertThat(root.has("serial")).isTrue()
+        assertThat(root.getString("serial")).isNotEmpty()
+        assertThat(root.has("launch_level")).isTrue()
+        assertThat(root.getInt("launch_level")).isGreaterThan(0)
 
-        assertTrue(root.has("product"))
+        assertThat(root.has("product")).isTrue()
         val product = root.getJSONObject("product")
-        assertTrue(product.has("brand"))
-        assertTrue(product.has("manufacturer"))
-        assertTrue(product.has("model"))
-        assertTrue(product.optString("brand") != "")
-        assertTrue(product.optString("manufacturer") != "")
-        assertTrue(product.optString("model") != "")
+        assertThat(product.has("brand")).isTrue()
+        assertThat(product.has("manufacturer")).isTrue()
+        assertThat(product.has("model")).isTrue()
+        assertThat(product.optString("brand")).isNotEmpty()
+        assertThat(product.optString("manufacturer")).isNotEmpty()
+        assertThat(product.optString("model")).isNotEmpty()
 
-        assertTrue(root.has("storage"))
+        assertThat(root.has("storage")).isTrue()
         val storage = root.getJSONObject("storage")
-        assertTrue(storage.has("capacity_bytes"))
-        assertTrue(storage.optLong("capacity_bytes") > 0)
+        assertThat(storage.has("capacity_bytes")).isTrue()
+        assertThat(storage.optLong("capacity_bytes")).isGreaterThan(0L)
         if (storage.has("useful_lifetime_remaining")) {
-            assertTrue(storage.optInt("useful_lifetime_remaining") >= 0)
+            assertThat(storage.optInt("useful_lifetime_remaining")).isAtLeast(0)
         }
 
-        assertTrue(root.has("battery"))
+        assertThat(root.has("battery")).isTrue()
         val battery = root.getJSONObject("battery")
-        assertTrue(battery.optInt("cycle_count") >= 0)
-        assertTrue(battery.optInt("health") >= 0)
-        assertTrue(battery.has("state"))
+        assertThat(battery.optInt("cycle_count")).isAtLeast(0)
+        assertThat(battery.optInt("health")).isAtLeast(0)
+        assertThat(battery.has("state")).isTrue()
         if (battery.has("manufacturing_date")) {
-            assertTrue(battery.optInt("manufacturing_date") > 0)
+            assertThat(battery.optInt("manufacturing_date")).isGreaterThan(0)
         }
         if (battery.has("first_usage_date")) {
-            assertTrue(battery.optInt("first_usage_date") > 0)
+            assertThat(battery.optInt("first_usage_date")).isGreaterThan(0)
         }
-        assertTrue(battery.optInt("state") > 0)
+        assertThat(battery.optInt("state")).isGreaterThan(0)
         if (battery.has("part_status")) {
-            assertTrue(battery.optString("part_status") != "")
+            assertThat(battery.optString("part_status")).isNotEmpty()
         }
         if (battery.has("serial")) {
-            assertTrue(battery.optString("serial") != "")
+            assertThat(battery.optString("serial")).isNotEmpty()
         }
 
         if (root.has("sensors")) {
             val sensors = root.getJSONObject("sensors")
             if (sensors.has("moisture_intrusion")) {
-                assertTrue(sensors.optBoolean("moisture_intrusion"))
+                assertThat(sensors.optBoolean("moisture_intrusion")).isTrue()
             }
         }
 
@@ -254,28 +251,28 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
             val cameras = root.getJSONArray("cameras")
             for (index in 0..cameras.length() - 1) {
                 val camera = cameras.getJSONObject(index)
-                assertTrue(camera.getInt("num_physical") > 0)
-                assertTrue(isValidLensFacing(camera.getString("lens_facing")))
+                assertThat(camera.getInt("num_physical")).isGreaterThan(0)
+                assertThat(isValidLensFacing(camera.getString("lens_facing"))).isTrue()
             }
         }
 
-        assertTrue(root.has("locks"))
+        assertThat(root.has("locks")).isTrue()
         val locks = root.getJSONObject("locks")
-        assertFalse(locks.getBoolean("factory_reset_protection"))
+        assertThat(locks.getBoolean("factory_reset_protection")).isFalse()
 
         if (hasTelephony) {
-            assertTrue(root.has("imeis"))
+            assertThat(root.has("imeis")).isTrue()
             val imeis = root.getJSONArray("imeis")
-            assertNotEquals(imeis.length(), 0)
-            assertFalse(imeis.getString(0).isEmpty())
+            assertThat(imeis.length()).isNotEqualTo(0)
+            assertThat(imeis.getString(0)).isNotEmpty()
 
             if (root.has("uiccs")) {
                 val uiccs = root.getJSONArray("uiccs")
                 for (index in 0..uiccs.length() - 1) {
                     val card = uiccs.getJSONObject(index)
-                    assertTrue(card.isNull("eid") || card.optString("eid") != "")
-                    assertTrue(card.has("removable"))
-                    assertTrue(card.optInt("physical_slot_index") >= 0)
+                    assertThat(card.isNull("eid") || card.optString("eid").isNotEmpty()).isTrue()
+                    assertThat(card.has("removable")).isTrue()
+                    assertThat(card.optInt("physical_slot_index")).isAtLeast(0)
                 }
             }
         }
@@ -299,7 +296,7 @@ abstract class TradeInModeTestBase : BaseHostJUnit4Test() {
         // for the test harness and has nothing to do with the actual trade-in
         // mode functionality.
         mDevice.setProperty("debug.tradeinmode", "1")
-        assertTrue(mDevice.startTradeInModeTesting(DEVICE_BOOT_TIMEOUT_MS.toInt()))
+        assertThat(mDevice.startTradeInModeTesting(DEVICE_BOOT_TIMEOUT_MS.toInt())).isTrue()
         waitForDevice({ !inRecovery() && device.getProperty("debug.tradeinmode") != "1" })
     }
 

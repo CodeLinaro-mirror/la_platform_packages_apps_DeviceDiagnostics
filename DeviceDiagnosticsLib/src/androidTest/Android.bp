@@ -35,6 +35,7 @@ android_test {
         "androidx.test.ext.junit",
         "DeviceDiagnosticsLib",
         "mockito-kotlin2",
+        "truth",
     ],
     libs: [
         "android.test.runner.stubs",
